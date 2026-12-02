@@ -1,0 +1,63 @@
+import { plans, type Plan } from "@/lib/plans"
+
+/**
+ * Qué incluye cada plan, en lenguaje de venta. Sale de los módulos y las reglas
+ * de diseño de lib/plans.ts: si cambia un plan, cambia la landing.
+ */
+export type FeatureRow = { label: string; value: (p: Plan) => boolean | string }
+
+export const featureRows: { group: string; rows: FeatureRow[] }[] = [
+  {
+    group: "Tu tienda",
+    rows: [
+      { label: "Productos", value: (p) => p.limits.products.replace(/^Hasta /, "") },
+      { label: "Usuarios del panel", value: (p) => p.limits.admins.replace(/ usuarios? administrador(es)?/, "").replace("Usuarios ilimitados", "Ilimitados") },
+      { label: "Dirección propia o tu dominio", value: () => true },
+      { label: "Panel para cargar desde el celular", value: () => true },
+    ],
+  },
+  {
+    group: "Ventas",
+    rows: [
+      { label: "Catálogo con consulta por WhatsApp", value: () => true },
+      { label: "Carrito y cobro con Mercado Pago", value: () => true },
+      { label: "Stock, envíos y envío gratis", value: () => true },
+      { label: "Cuentas de clientes", value: (p) => p.modules.accounts },
+      { label: "Favoritos", value: (p) => p.modules.favorites },
+      { label: "Buscador instantáneo", value: (p) => p.modules.search },
+      { label: "Comparador de productos", value: (p) => p.modules.compare },
+      { label: "Simulador de cuotas", value: (p) => p.modules.finance },
+    ],
+  },
+  {
+    group: "Google y contenido",
+    rows: [
+      { label: "SEO automático y Google Shopping", value: () => true },
+      { label: "Marcas con página propia", value: (p) => p.modules.brands },
+      { label: "Guías y blog", value: (p) => p.modules.guides },
+    ],
+  },
+  {
+    group: "Diseño",
+    rows: [
+      { label: "Tu logo y color de marca", value: () => true },
+      { label: "Paleta de colores completa", value: (p) => p.design.palette === "full" },
+      { label: "Tipografía de marca", value: (p) => p.design.fonts },
+      { label: "Portada con foto", value: (p) => p.design.heroImage },
+      { label: "Secciones de portada a elección", value: (p) => p.design.sections === null },
+      { label: "Efectos visuales premium", value: (p) => p.design.effects },
+    ],
+  },
+]
+
+/** Lo más importante de cada plan, para la tarjeta de precio. */
+export function highlights(p: Plan): string[] {
+  const base = [p.limits.products, p.limits.admins, "Catálogo + WhatsApp + Mercado Pago", "SEO automático y Google Shopping"]
+  if (p.id === "esencial") return [...base, "Tu logo y tu color de marca", "Cuentas de clientes"]
+  if (p.id === "profesional") return [...base, "Paleta y tipografía de tu marca", "Portada con foto", "Buscador, marcas y blog", "Clientes y favoritos"]
+  return [...base, "Diseño completo con efectos", "Comparador y simulador de cuotas", "Todo lo del Profesional"]
+}
+
+export const formatArs = (n: number) => new Intl.NumberFormat("es-AR", { style: "currency", currency: "ARS", maximumFractionDigits: 0 }).format(n)
+export const featuredPlan = "profesional"
+export { plans }

@@ -1,0 +1,177 @@
+@import "tailwindcss";
+
+/*
+ * Los colores salen de la configuración de cada tienda (lib/theme.ts los
+ * inyecta en :root). Estos valores son solo el fallback.
+ */
+:root {
+  --ink: #0f172a;
+  --ink-2: #1e293b;
+  --ink-3: #334155;
+  --on-ink: #ffffff;
+  --steel: #94a3b8;
+  --line: #e2e8f0;
+  --paper: #f8fafc;
+  --surface: #ffffff;
+  --text: #0f172a;
+  --muted: #64748b;
+  --signal: #2563eb;
+  --signal-ink: #ffffff;
+  --signal-soft: #dbeafe;
+  --signal-strong: #1d4ed8;
+  --ok: #0e7a3e;
+  --danger: #b91c1c;
+  --wa: #25d366;
+  --wa-strong: #0e7a3e;
+  --radius: 0.5rem;
+  --heading-case: none;
+  --font-display-family: ui-sans-serif, system-ui, sans-serif;
+}
+
+@theme inline {
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-ink-3: var(--ink-3);
+  --color-on-ink: var(--on-ink);
+  --color-steel: var(--steel);
+  --color-line: var(--line);
+  --color-paper: var(--paper);
+  --color-surface: var(--surface);
+  --color-text: var(--text);
+  --color-muted: var(--muted);
+  --color-signal: var(--signal);
+  --color-signal-ink: var(--signal-ink);
+  --color-signal-soft: var(--signal-soft);
+  --color-signal-strong: var(--signal-strong);
+  --color-ok: var(--ok);
+  --color-danger: var(--danger);
+  --color-wa: var(--wa);
+  --color-wa-strong: var(--wa-strong);
+  --radius-brand: var(--radius);
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-display: var(--font-display-family);
+  --animate-marquee: marquee 40s linear infinite;
+  --animate-rise: rise 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+@keyframes marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
+
+html {
+  scroll-behavior: smooth;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  background: var(--paper);
+  color: var(--text);
+}
+
+/* Títulos con la tipografía y el estilo (mayúsculas o no) de cada marca. */
+.font-display {
+  text-transform: var(--heading-case);
+}
+
+::selection {
+  background: var(--signal);
+  color: var(--signal-ink);
+}
+
+/* Grilla técnica de fondo para el hero oscuro. */
+.blueprint-grid {
+  background-image:
+    linear-gradient(to right, rgb(255 255 255 / 0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(255 255 255 / 0.05) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+
+.brand-stripes {
+  background-image: repeating-linear-gradient(-45deg, var(--signal) 0 14px, var(--ink) 14px 28px);
+}
+
+/* Planes sin efectos (Esencial y Profesional): sin grilla, sin brillo y sin franjas. */
+[data-fx="off"] .blueprint-grid {
+  background-image: none;
+}
+[data-fx="off"] .fx-glow,
+[data-fx="off"] .brand-stripes {
+  display: none;
+}
+
+/* Contenido de guías y páginas (markdown simple). */
+.prose-store h2 { font-family: var(--font-display); text-transform: var(--heading-case); font-size: 1.875rem; line-height: 1.1; font-weight: 700; margin-top: 2.5rem; scroll-margin-top: 6rem; }
+.prose-store h3 { font-size: 1.25rem; font-weight: 600; margin-top: 1.75rem; }
+.prose-store p { margin-top: 1rem; line-height: 1.7; color: var(--text); }
+.prose-store ul, .prose-store ol { margin-top: 1rem; padding-left: 1.25rem; line-height: 1.7; }
+.prose-store ul { list-style: disc; }
+.prose-store ol { list-style: decimal; }
+.prose-store li { margin-top: 0.35rem; }
+.prose-store a { color: var(--signal-strong); text-decoration: underline; text-underline-offset: 3px; }
+.prose-store strong { font-weight: 600; }
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Landing de la plataforma (.lp): paleta y detalles propios.          */
+/* ------------------------------------------------------------------ */
+.lp {
+  --lp-paper: #f5f2ec;
+  --lp-paper-2: #ece7dd;
+  --lp-ink: #14120e;
+  --lp-ink-2: #2a2620;
+  --lp-muted: #6b655a;
+  --lp-line: #ddd6c8;
+  --lp-accent: #ff5b2e;
+  --lp-accent-ink: #ffffff;
+  --lp-accent-soft: #ffe4d9;
+  --lp-mp: #009ee3;
+  --lp-wa: #25d366;
+  background: var(--lp-paper);
+  color: var(--lp-ink);
+  font-family: var(--font-lp-display), ui-sans-serif, system-ui, sans-serif;
+  font-optical-sizing: auto;
+}
+.lp ::selection { background: var(--lp-accent); color: #fff; }
+.lp .serif { font-family: var(--font-lp-serif), Georgia, serif; font-weight: 400; font-style: italic; letter-spacing: -0.01em; }
+.lp-grain {
+  background-image: radial-gradient(rgb(20 18 14 / 0.07) 1px, transparent 1px);
+  background-size: 22px 22px;
+}
+.lp-grain-dark {
+  background-image: radial-gradient(rgb(255 255 255 / 0.07) 1px, transparent 1px);
+  background-size: 22px 22px;
+}
+@keyframes lp-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+@keyframes lp-pop {
+  from { opacity: 0; transform: translateY(14px) scale(0.96); }
+}
+.lp-float { animation: lp-float 6s ease-in-out infinite; }
+.lp-pop { animation: lp-pop 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.lp-underline {
+  background-image: linear-gradient(var(--lp-accent), var(--lp-accent));
+  background-repeat: no-repeat;
+  background-size: 100% 0.12em;
+  background-position: 0 92%;
+}
