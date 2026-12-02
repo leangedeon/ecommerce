@@ -6,13 +6,14 @@ import { CheckCircle2, Plus, Trash2 } from "lucide-react"
 import type { CheckoutSettings, PaymentSettings, SalesMode, ShippingOption } from "@/lib/types"
 import { removeMpCredentials, saveCheckoutSettings, saveMpCredentials } from "@/lib/actions/store-admin"
 import { Badge, Button, Card, Field, Input, SaveBar, TextField, Toggle } from "@/components/admin/ui"
+import { planAllowsSales, planForSales } from "@/lib/plans"
 import { cn } from "@/lib/utils"
 
 type MpState = { connected: boolean; account: PaymentSettings["mpAccount"]; publicKey: string; hasSecret: boolean; updatedAt: string }
 
 const num = (v: string) => (v.trim() === "" ? null : Number(v.replace(/\./g, "").replace(",", ".")))
 
-export function CheckoutSettingsForm({ initial, salesMode, mp, webhookUrl }: { initial: CheckoutSettings; salesMode: SalesMode; mp: MpState; webhookUrl: string }) {
+export function CheckoutSettingsForm({ initial, salesMode, plan, mp, webhookUrl }: { initial: CheckoutSettings; salesMode: SalesMode; plan: string; mp: MpState; webhookUrl: string }) {
   const router = useRouter()
   const [c, setC] = useState(initial)
   const [saving, start] = useTransition()
@@ -25,7 +26,7 @@ export function CheckoutSettingsForm({ initial, salesMode, mp, webhookUrl }: { i
 
   return (
     <div className="space-y-6">
-      <MercadoPagoCard mp={mp} salesMode={salesMode} webhookUrl={webhookUrl} />
+      <MercadoPagoCard mp={mp} salesMode={salesMode} plan={plan} webhookUrl={webhookUrl} />
 
       <form
         className="space-y-6"
@@ -124,7 +125,7 @@ export function CheckoutSettingsForm({ initial, salesMode, mp, webhookUrl }: { i
   )
 }
 
-function MercadoPagoCard({ mp, salesMode, webhookUrl }: { mp: MpState; salesMode: SalesMode; webhookUrl: string }) {
+function MercadoPagoCard({ mp, salesMode, plan, webhookUrl }: { mp: MpState; salesMode: SalesMode; plan: string; webhookUrl: string }) {
   const router = useRouter()
   const [editing, setEditing] = useState(!mp.connected)
   const [token, setToken] = useState("")
@@ -136,7 +137,7 @@ function MercadoPagoCard({ mp, salesMode, webhookUrl }: { mp: MpState; salesMode
   return (
     <Card
       title="Mercado Pago"
-      description={salesMode === "mercadopago" ? "Tus clientes pagan online y la plata va directo a tu cuenta." : "Tu tienda todavía no cobra online. Podés dejar la cuenta conectada para cuando se habilite."}
+      description={salesMode === "mercadopago" ? "Tus clientes pagan online y la plata va directo a tu cuenta." : planAllowsSales(plan, "mercadopago") ? "Tu tienda todavía no cobra online. Podés dejar la cuenta conectada para cuando se habilite." : `El cobro online está disponible desde el plan ${planForSales("mercadopago")}. Con tu plan actual no se aplica.`}
       actions={mp.connected ? <Badge tone={mp.account?.test ? "amber" : "green"}>{mp.account?.test ? "Conectado · modo prueba" : "Conectado"}</Badge> : <Badge tone={salesMode === "mercadopago" ? "red" : "zinc"}>Sin conectar</Badge>}
     >
       {salesMode === "mercadopago" && !mp.connected && (

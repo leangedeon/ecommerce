@@ -70,7 +70,7 @@ export function StoreEditor({
     start(async () => {
       const r =
         tab === "general"
-          ? await saveStoreGeneral(store.id, general).then(async (r) => (r.ok && dirty.has("modulos") ? saveStoreSection(store.id, "modules", modules) : r))
+          ? await saveStoreGeneral(store.id, { ...general, salesMode }).then(async (r) => (r.ok && dirty.has("modulos") ? saveStoreSection(store.id, "modules", modules) : r))
           : tab === "marca"
             ? await saveStoreSection(store.id, "branding", branding)
             : tab === "contacto"
@@ -133,7 +133,7 @@ export function StoreEditor({
               const on = keys.filter((k) => p.modules[k] && !modules[k]).map(name)
               const off = keys.filter((k) => !p.modules[k] && modules[k]).map(name)
               // Se guarda en el momento: el plan elegido y sus módulos.
-              const r = await saveStoreGeneral(store.id, general).then((r) => (r.ok ? saveStoreSection(store.id, "modules", p.modules) : r))
+              const r = await saveStoreGeneral(store.id, { ...general, salesMode }).then((r) => (r.ok ? saveStoreSection(store.id, "modules", p.modules) : r))
               if (!r.ok) return { error: r.error }
               setModules(p.modules)
               setDirty((d) => {
@@ -153,7 +153,7 @@ export function StoreEditor({
         {tab === "contenido" && <ContentTab value={content} onChange={touch(setContent, "contenido")} storeId={store.id} plan={general.plan} />}
         {tab === "seo" && <SeoTab value={seo} onChange={touch(setSeo, "seo")} storeId={store.id} store={store} />}
         {tab === "email" && <MailTab storeId={store.id} initial={mail} />}
-        {tab === "modulos" && <ModulesTab modules={modules} onModules={touch(setModules, "modulos")} salesMode={salesMode} onSalesMode={touch(setSalesMode, "modulos")} />}
+        {tab === "modulos" && <ModulesTab plan={general.plan} modules={modules} onModules={touch(setModules, "modulos")} salesMode={salesMode} onSalesMode={touch(setSalesMode, "modulos")} />}
         {tab === "usuarios" && <UsersTab storeId={store.id} staff={staff} />}
         {!selfSaving && <SaveBar saving={saving} message={msg.ok} error={msg.error} />}
       </form>

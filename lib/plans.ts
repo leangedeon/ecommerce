@@ -54,7 +54,7 @@ export const plans: Plan[] = [
   {
     id: "esencial",
     name: "Esencial",
-    price: 78_000,
+    price: 89_900,
     tagline: "Tu catálogo online con WhatsApp, listo hoy mismo.",
     look: "Plantilla clara y prolija: tu logo y un color de marca, tipografía del sistema.",
     sales: "catalog",
@@ -90,6 +90,21 @@ export const plans: Plan[] = [
 ]
 
 export const planById = (id: string) => plans.find((p) => p.id === id)
+
+const salesOrder: SalesMode[] = ["catalog", "cart", "mercadopago"]
+
+/** Si el plan incluye ese modo de venta. Sin plan asignado no hay restricciones. */
+export function planAllowsSales(planId: string | null | undefined, mode: SalesMode) {
+  const plan = planById(planId ?? "")
+  return !plan || salesOrder.indexOf(mode) <= salesOrder.indexOf(plan.sales)
+}
+
+/** Modo de venta que se aplica: el guardado o, si el plan no lo incluye, el más completo del plan. */
+export const effectiveSales = (planId: string | null | undefined, saved: SalesMode): SalesMode =>
+  planAllowsSales(planId, saved) ? saved : planById(planId ?? "")!.sales
+
+/** Plan más barato que incluye un modo de venta: para los carteles "Desde el plan…". */
+export const planForSales = (mode: SalesMode) => plans.find((p) => planAllowsSales(p.id, mode))?.name ?? "Premium"
 
 /** Reglas de diseño del plan. Sin plan asignado no hay restricciones. */
 export const designFor = (planId: string | null | undefined): PlanDesign => planById(planId ?? "")?.design ?? fullDesign

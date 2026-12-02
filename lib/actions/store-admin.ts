@@ -6,10 +6,11 @@ import { invalidateStore } from "@/lib/cache"
 import { slugify } from "@/lib/utils"
 import { setPassword } from "@/lib/users"
 import { passwordProblem } from "@/lib/password"
-import type { CheckoutSettings, Faq, OrderStatus, ProductImage, ProductVideo, Spec } from "@/lib/types"
+import type { CheckoutSettings, Faq, OrderStatus, ProductImage, ProductVideo, SalesMode, Spec } from "@/lib/types"
 import { encrypt } from "@/lib/crypto"
 import { mpAccount } from "@/lib/mercadopago"
 import { changeOrderStatus } from "@/lib/orders"
+import { planAllowsSales, planForSales } from "@/lib/plans"
 
 /**
  * Acciones del panel de la tienda. Cada una valida que quien llama sea staff
@@ -402,7 +403,13 @@ export async function saveOwnStoreBasics(input: { name: string; salesMode: strin
     if (!store.selfService) throw new Error("La configuración de esta tienda la maneja tu proveedor.")
     const name = s(input.name, 80)
     if (!name) throw new Error("El nombre no puede quedar vacío.")
-    const sales_mode = ["catalog", "cart", "mercadopago"].includes(input.salesMode) ? input.salesMode : "catalog"
+    const sales_mode = (["catalog", "cart", "mercadopago"].includes(input.salesMode) ? input.salesMode : "catalog") as SalesMode
+    if (!planAllowsSales(store.plan, sales_mode)) {
+      // Se acepta solo si ya estaba guardado (bajó de plan): no se aplica, pero vuelve si sube de plan.
+      const { data: cur, error: e1 } = await db().from(T.stores).select("sales_mode").eq("id", store.id).single()
+      if (e1) throw e1
+      if (cur.sales_mode !== sales_mode) throw new Error(`Esa forma de venta está disponible desde el plan ${planForSales(sales_mode)}.`)
+    }
     const { error } = await db().from(T.stores).update({ name, legal_name: name, sales_mode, updated_at: new Date().toISOString() }).eq("id", store.id)
     if (error) throw error
     invalidateStore(store.id, { settings: true })

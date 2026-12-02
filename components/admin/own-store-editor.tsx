@@ -9,7 +9,8 @@ import { BrandingTab } from "@/components/admin/store-editor/branding"
 import { ContactTab } from "@/components/admin/store-editor/contact"
 import { ContentTab } from "@/components/admin/store-editor/content"
 import { SeoTab } from "@/components/admin/store-editor/seo"
-import { salesModes } from "@/components/admin/store-editor/modules"
+import { SalesModePicker } from "@/components/admin/store-editor/modules"
+import { effectiveSales } from "@/lib/plans"
 import { Card, SaveBar, TextField } from "@/components/admin/ui"
 
 const tabs = [
@@ -25,11 +26,11 @@ type TabId = (typeof tabs)[number]["id"]
  * Configuración de la tienda para su dueño (alta autogestionada). Reusa las
  * pestañas del superadmin; lo que el plan no incluye aparece con candado.
  */
-export function OwnStoreEditor({ store, rawBranding, rawContent }: { store: Store; rawBranding: Branding; rawContent: Content }) {
+export function OwnStoreEditor({ store, rawSalesMode, rawBranding, rawContent }: { store: Store; rawSalesMode: SalesMode; rawBranding: Branding; rawContent: Content }) {
   const router = useRouter()
   const [tab, setTab] = useState<TabId>("general")
   const [name, setName] = useState(store.name)
-  const [salesMode, setSalesMode] = useState<SalesMode>(store.salesMode)
+  const [salesMode, setSalesMode] = useState<SalesMode>(rawSalesMode)
   const [branding, setBranding] = useState<Branding>(rawBranding)
   const [contact, setContact] = useState<Contact>(store.contact)
   const [content, setContent] = useState<Content>(rawContent)
@@ -37,6 +38,8 @@ export function OwnStoreEditor({ store, rawBranding, rawContent }: { store: Stor
   const [dirty, setDirty] = useState<Set<TabId>>(new Set())
   const [saving, start] = useTransition()
   const [msg, setMsg] = useState<{ ok?: string; error?: string }>({})
+
+  const activeSales = effectiveSales(store.plan, salesMode)
 
   const touch = <T,>(setter: (v: T) => void, id: TabId) => (v: T) => {
     setter(v)
@@ -100,17 +103,9 @@ export function OwnStoreEditor({ store, rawBranding, rawContent }: { store: Stor
                 Dirección: <b>{store.url.replace(/^https?:\/\//, "")}</b>. ¿Querés usar tu propio dominio (tunegocio.com.ar)? Escribinos y lo conectamos.
               </p>
             </Card>
-            <Card title="Cómo vendés" description="Podés cambiarlo cuando quieras.">
-              <div className="grid gap-3 md:grid-cols-3">
-                {salesModes.map((m) => (
-                  <label key={m.id} className={cn("relative flex cursor-pointer flex-col rounded-xl p-4 ring-1", salesMode === m.id ? "bg-zinc-900 text-white ring-zinc-900" : "bg-white ring-zinc-200 hover:ring-zinc-400")}>
-                    <input type="radio" name="salesMode" className="sr-only" checked={salesMode === m.id} onChange={() => touch(setSalesMode, "general")(m.id)} />
-                    <span className="font-semibold">{m.title}</span>
-                    <span className={cn("mt-1 text-sm", salesMode === m.id ? "text-white/70" : "text-zinc-500")}>{m.text}</span>
-                  </label>
-                ))}
-              </div>
-              {salesMode !== "catalog" && <p className="mt-3 text-sm text-zinc-600">Después configurá envíos, stock {salesMode === "mercadopago" && "y tu cuenta de Mercado Pago "}en <b>Cobros y envíos</b>.</p>}
+            <Card title="Cómo vendés" description="Podés cambiarlo cuando quieras, según lo que incluye tu plan.">
+              <SalesModePicker value={salesMode} plan={store.plan} onChange={touch(setSalesMode, "general")} />
+              {activeSales !== "catalog" && <p className="mt-3 text-sm text-zinc-600">Después configurá envíos, stock {activeSales === "mercadopago" && "y tu cuenta de Mercado Pago "}en <b>Cobros y envíos</b>.</p>}
             </Card>
           </div>
         )}

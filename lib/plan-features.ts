@@ -1,4 +1,4 @@
-import { plans, type Plan } from "@/lib/plans"
+import { planAllowsSales, plans, type Plan } from "@/lib/plans"
 
 /**
  * Qué incluye cada plan, en lenguaje de venta. Sale de los módulos y las reglas
@@ -13,10 +13,7 @@ const salesSteps = [
   { mode: "mercadopago", label: "Cobro con Mercado Pago" },
 ] as const
 
-export function salesFeatures(p: Plan) {
-  const top = salesSteps.findIndex((s) => s.mode === p.sales)
-  return salesSteps.map((s, i) => ({ label: s.label, included: i <= top }))
-}
+export const salesFeatures = (p: Plan) => salesSteps.map((s) => ({ label: s.label, included: planAllowsSales(p.id, s.mode) }))
 
 export const featureRows: { group: string; rows: FeatureRow[] }[] = [
   {
@@ -31,7 +28,7 @@ export const featureRows: { group: string; rows: FeatureRow[] }[] = [
   {
     group: "Ventas",
     rows: [
-      ...salesSteps.map((s, i) => ({ label: s.label, value: (p: Plan) => salesFeatures(p)[i].included })),
+      ...salesSteps.map((s) => ({ label: s.label, value: (p: Plan) => planAllowsSales(p.id, s.mode) })),
       { label: "Stock, envíos y envío gratis", value: (p) => p.sales !== "catalog" },
       { label: "Cuentas de clientes", value: (p) => p.modules.accounts },
       { label: "Favoritos", value: (p) => p.modules.favorites },

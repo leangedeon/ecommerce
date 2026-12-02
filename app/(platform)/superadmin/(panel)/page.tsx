@@ -4,7 +4,7 @@ import { listStoreRows } from "@/lib/stores"
 import { storeUrl } from "@/lib/hosts"
 import { db, T } from "@/lib/db"
 import { readableOn } from "@/lib/theme"
-import { planById } from "@/lib/plans"
+import { effectiveSales, planById } from "@/lib/plans"
 import { Badge, EmptyState, LinkButton, PageHeader } from "@/components/admin/ui"
 import { ImpersonateButton } from "@/components/admin/impersonate-button"
 import { billingLabel, billingTone, isBillingBlocked } from "@/lib/billing-rules"
@@ -54,7 +54,7 @@ export default async function StoresPage() {
                       {s.paid_until && <span className="text-zinc-500">hasta {new Date(s.paid_until).toLocaleDateString("es-AR")}</span>}
                     </p>
                   )}
-                  <p className="text-xs text-zinc-500">{modeLabel[s.sales_mode]}{s.plan ? ` · Plan ${planById(s.plan)?.name ?? s.plan}` : ""} · últimos 30 días</p>
+                  <p className="text-xs text-zinc-500">{modeLabel[effectiveSales(s.plan, s.sales_mode)]}{s.plan ? ` · Plan ${planById(s.plan)?.name ?? s.plan}` : ""} · últimos 30 días</p>
                 </div>
                 <div className="grid grid-cols-3 border-t border-zinc-100">
                   <Link href={`/superadmin/tiendas/${s.id}`} className="flex h-12 items-center justify-center text-sm font-semibold hover:bg-zinc-50">Configurar</Link>

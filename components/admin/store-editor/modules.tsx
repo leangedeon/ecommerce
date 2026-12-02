@@ -1,13 +1,15 @@
 "use client"
 
+import { Lock } from "lucide-react"
 import type { SalesMode, StoreModules } from "@/lib/types"
-import { Badge, Card, Toggle } from "@/components/admin/ui"
+import { effectiveSales, planAllowsSales, planForSales } from "@/lib/plans"
+import { Card, Toggle } from "@/components/admin/ui"
 import { cn } from "@/lib/utils"
 
-export const salesModes: { id: SalesMode; title: string; text: string; ready: boolean }[] = [
-  { id: "catalog", title: "Catálogo + WhatsApp", text: "Precios de referencia y consulta por WhatsApp o formulario. Las ventas se cierran por chat.", ready: true },
-  { id: "cart", title: "Carrito + pedido", text: "El comprador arma el carrito y envía el pedido; se gestiona desde el panel. Sin pago online.", ready: true },
-  { id: "mercadopago", title: "Carrito + Mercado Pago", text: "Checkout completo con pago online. La tienda conecta su propia cuenta de Mercado Pago desde su panel.", ready: true },
+const salesModes: { id: SalesMode; title: string; text: string }[] = [
+  { id: "catalog", title: "Catálogo + WhatsApp", text: "Precios de referencia y consulta por WhatsApp o formulario. Las ventas se cierran por chat." },
+  { id: "cart", title: "Carrito + pedido", text: "El comprador arma el carrito y envía el pedido; se gestiona desde el panel. Sin pago online." },
+  { id: "mercadopago", title: "Carrito + Mercado Pago", text: "Checkout completo con pago online. La tienda conecta su propia cuenta de Mercado Pago desde su panel." },
 ]
 
 export const moduleList: { key: keyof StoreModules; label: string; description: string }[] = [
@@ -23,22 +25,36 @@ export const moduleList: { key: keyof StoreModules; label: string; description: 
   { key: "consentBanner", label: "Banner de cookies", description: "Consent Mode v2. Apagado, la medición carga sin preguntar." },
 ]
 
-export function ModulesTab({ modules, onModules, salesMode, onSalesMode }: { modules: StoreModules; onModules: (m: StoreModules) => void; salesMode: SalesMode; onSalesMode: (m: SalesMode) => void }) {
+/** Opciones de venta. Las que el plan no incluye van con candado; se marca la que está aplicada. */
+export function SalesModePicker({ value, plan, onChange }: { value: SalesMode; plan: string; onChange: (m: SalesMode) => void }) {
+  const active = effectiveSales(plan, value)
+  return (
+    <div className="grid gap-3 md:grid-cols-3">
+      {salesModes.map((m) => {
+        const ok = planAllowsSales(plan, m.id)
+        return (
+          <label key={m.id} className={cn("relative flex flex-col rounded-xl p-4 ring-1 has-focus-visible:ring-2 has-focus-visible:ring-zinc-900", active === m.id ? "bg-zinc-900 text-white ring-zinc-900" : "bg-white ring-zinc-200", ok ? "cursor-pointer" : "cursor-not-allowed bg-zinc-50", ok && active !== m.id && "hover:ring-zinc-400")}>
+            <input type="radio" name="salesMode" className="sr-only" checked={active === m.id} disabled={!ok} onChange={() => onChange(m.id)} />
+            <span className={cn("font-semibold", !ok && "text-zinc-500")}>{m.title}</span>
+            <span className={cn("mt-1 text-sm", active === m.id ? "text-white/70" : "text-zinc-500")}>{m.text}</span>
+            {!ok && (
+              <span className="mt-3 inline-flex items-center gap-1.5 text-xs font-semibold text-zinc-700">
+                <Lock className="h-3.5 w-3.5" aria-hidden="true" /> Desde el plan {planForSales(m.id)}
+              </span>
+            )}
+          </label>
+        )
+      })}
+    </div>
+  )
+}
+
+export function ModulesTab({ plan, modules, onModules, salesMode: saved, onSalesMode }: { plan: string; modules: StoreModules; onModules: (m: StoreModules) => void; salesMode: SalesMode; onSalesMode: (m: SalesMode) => void }) {
+  const salesMode = effectiveSales(plan, saved)
   return (
     <div className="space-y-6">
       <Card title="Modo de venta">
-        <div className="grid gap-3 md:grid-cols-3">
-          {salesModes.map((m) => (
-            <label key={m.id} className={cn("relative flex cursor-pointer flex-col rounded-xl p-4 ring-1", salesMode === m.id ? "bg-zinc-900 text-white ring-zinc-900" : "bg-white ring-zinc-200 hover:ring-zinc-400", !m.ready && "cursor-not-allowed opacity-60")}>
-              <input type="radio" name="salesMode" className="sr-only" checked={salesMode === m.id} disabled={!m.ready} onChange={() => onSalesMode(m.id)} />
-              <span className="flex items-center justify-between gap-2 font-semibold">
-                {m.title}
-                {!m.ready && <Badge tone="amber">Próximamente</Badge>}
-              </span>
-              <span className={cn("mt-1 text-sm", salesMode === m.id ? "text-white/70" : "text-zinc-500")}>{m.text}</span>
-            </label>
-          ))}
-        </div>
+        <SalesModePicker value={saved} plan={plan} onChange={onSalesMode} />
         {salesMode !== "catalog" && (
           <p className="mt-4 rounded-lg bg-zinc-50 p-3 text-sm text-zinc-600 ring-1 ring-zinc-200">
             La tienda configura desde su panel (<b>Cobros y envíos</b>) las opciones de entrega, qué pasa con los precios en USD, el control de stock

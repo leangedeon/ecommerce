@@ -1,6 +1,6 @@
 import type { Branding, CheckoutSettings, Contact, Content, MailSettings, Seo, Store, StoreModules, StoreRow } from "@/lib/types"
 import { storeUrl } from "@/lib/hosts"
-import { applyPlanBranding, applyPlanContent, designFor, fullDesign } from "@/lib/plans"
+import { applyPlanBranding, applyPlanContent, designFor, effectiveSales, fullDesign } from "@/lib/plans"
 import { isBillingBlocked } from "@/lib/billing-rules"
 
 /**
@@ -143,7 +143,7 @@ export function merge<T>(base: T, over: unknown): T {
 
 /**
  * Con `asSaved` devuelve lo guardado tal cual (para el editor del superadmin);
- * si no, aplica las reglas de diseño del plan (lo que ve el sitio).
+ * si no, aplica las reglas de diseño y de venta del plan (lo que ve el sitio).
  */
 export function normalizeStore(row: StoreRow, { asSaved = false } = {}): Store {
   const seo = merge(defaultSeo, row.seo)
@@ -158,7 +158,7 @@ export function normalizeStore(row: StoreRow, { asSaved = false } = {}): Store {
     status: row.status,
     billingBlocked: isBillingBlocked(row),
     selfService: (row.billing_status ?? "exempt") !== "exempt",
-    salesMode: row.sales_mode,
+    salesMode: asSaved ? row.sales_mode : effectiveSales(row.plan, row.sales_mode),
     plan: row.plan ?? "",
     effects: design.effects,
     checkout: merge(defaultCheckout, row.checkout ?? {}),

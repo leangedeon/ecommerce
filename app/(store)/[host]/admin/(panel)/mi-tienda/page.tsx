@@ -27,7 +27,7 @@ export default async function MyStorePage({ params }: { params: HostParams }) {
           </a>
         }
       />
-      <OwnStoreEditor store={store} rawBranding={saved.branding} rawContent={saved.content} />
+      <OwnStoreEditor store={store} rawSalesMode={saved.salesMode} rawBranding={saved.branding} rawContent={saved.content} />
     </>
   )
 }
