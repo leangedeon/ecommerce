@@ -6,6 +6,18 @@ import { plans, type Plan } from "@/lib/plans"
  */
 export type FeatureRow = { label: string; value: (p: Plan) => boolean | string }
 
+/** Formas de vender, de la más simple a la más completa. Cada plan incluye la suya y las anteriores. */
+const salesSteps = [
+  { mode: "catalog", label: "Consultas por WhatsApp" },
+  { mode: "cart", label: "Pedidos con carrito" },
+  { mode: "mercadopago", label: "Cobro con Mercado Pago" },
+] as const
+
+export function salesFeatures(p: Plan) {
+  const top = salesSteps.findIndex((s) => s.mode === p.sales)
+  return salesSteps.map((s, i) => ({ label: s.label, included: i <= top }))
+}
+
 export const featureRows: { group: string; rows: FeatureRow[] }[] = [
   {
     group: "Tu tienda",
@@ -19,9 +31,8 @@ export const featureRows: { group: string; rows: FeatureRow[] }[] = [
   {
     group: "Ventas",
     rows: [
-      { label: "Catálogo con consulta por WhatsApp", value: () => true },
-      { label: "Carrito y cobro con Mercado Pago", value: () => true },
-      { label: "Stock, envíos y envío gratis", value: () => true },
+      ...salesSteps.map((s, i) => ({ label: s.label, value: (p: Plan) => salesFeatures(p)[i].included })),
+      { label: "Stock, envíos y envío gratis", value: (p) => p.sales !== "catalog" },
       { label: "Cuentas de clientes", value: (p) => p.modules.accounts },
       { label: "Favoritos", value: (p) => p.modules.favorites },
       { label: "Buscador instantáneo", value: (p) => p.modules.search },
@@ -52,7 +63,7 @@ export const featureRows: { group: string; rows: FeatureRow[] }[] = [
 
 /** Lo más importante de cada plan, para la tarjeta de precio. */
 export function highlights(p: Plan): string[] {
-  const base = [p.limits.products, p.limits.admins, "Catálogo + WhatsApp + Mercado Pago", "SEO automático y Google Shopping"]
+  const base = [p.limits.products, p.limits.admins, "SEO automático y Google Shopping"]
   if (p.id === "esencial") return [...base, "Tu logo y tu color de marca", "Cuentas de clientes"]
   if (p.id === "profesional") return [...base, "Paleta y tipografía de tu marca", "Portada con foto", "Buscador, marcas y blog", "Clientes y favoritos"]
   return [...base, "Diseño completo con efectos", "Comparador y simulador de cuotas", "Todo lo del Profesional"]

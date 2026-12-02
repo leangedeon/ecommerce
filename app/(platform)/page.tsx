@@ -5,7 +5,7 @@ import {
 } from "lucide-react"
 import { platform, platformUrl } from "@/lib/platform"
 import { storeHostSuffix, storeUrl } from "@/lib/hosts"
-import { featureRows, featuredPlan, formatArs, highlights, plans } from "@/lib/plan-features"
+import { featureRows, featuredPlan, formatArs, highlights, plans, salesFeatures } from "@/lib/plan-features"
 import { GRACE_DAYS } from "@/lib/billing-rules"
 import { landingFonts } from "@/lib/landing-fonts"
 import { LandingHeader } from "@/components/landing/header"
@@ -38,7 +38,7 @@ const faqs = [
   { q: "¿Puedo cancelar cuando quiera?", a: "Sí, desde tu cuenta, sin llamados ni permanencia. La tienda sigue online hasta el último día que pagaste." },
   { q: "¿Qué pasa si un mes no se acredita el pago?", a: `Te avisamos por email y tenés ${GRACE_DAYS} días de gracia. Si no se regulariza, la tienda se pausa, pero no se borra nada: tus productos, fotos y configuración quedan guardados y vuelve a estar online apenas pagás.` },
   { q: "¿Puedo usar mi propio dominio?", a: `Sí. Arrancás con una dirección del tipo tunegocio${storeHostSuffix()} y, cuando quieras, conectamos tu dominio (.com.ar o .com) sin costo extra. Solo escribinos.` },
-  { q: "¿Puedo vender sin cobrar online?", a: "Sí. Podés usar la tienda como catálogo con botón de WhatsApp, recibir pedidos con carrito y coordinar el pago, o cobrar online con Mercado Pago. Lo cambiás cuando quieras." },
+  { q: "¿Puedo vender sin cobrar online?", a: "Sí. Con el plan Esencial tus clientes te consultan por WhatsApp. El Profesional suma pedidos con carrito, y el pago lo coordinás vos. El Premium suma el cobro online con Mercado Pago." },
   { q: "¿Puedo cambiar de plan?", a: "Sí, en cualquier momento desde tu cuenta. El cambio se aplica apenas Mercado Pago autoriza el nuevo débito." },
 ]
 
@@ -53,16 +53,16 @@ const showcase: ShowcaseItem[] = [
   },
   {
     id: "patitas", name: "Patitas Market", rubro: "Pet shop", plan: "Esencial", img: "/landing/patitas-desktop.webp", domain: "patitasmarket.com.ar", url: storeUrl({ slug: "patitas" }), color: "#f47b20",
-    points: ["Plantilla clara con el logo y el color de la marca", "Pedidos por WhatsApp en un toque", "Lista en una tarde, sin diseñador"],
+    points: ["Plantilla clara con el logo y el color de la marca", "Consultas por WhatsApp en un toque", "Lista en una tarde, sin diseñador"],
   },
 ]
 
 const features = [
   { icon: Palette, title: "Tu marca, no la nuestra", text: "Tu logo, tus colores y tu tipografía. Nada de “hecho con…” en tu tienda." },
   { icon: MessageCircle, title: "WhatsApp que vende", text: "Botón flotante con áreas (ventas, mayoristas, postventa) y el mensaje ya armado con el producto que miran." },
-  { icon: CreditCard, title: "Cobrá con Mercado Pago", text: "Carrito y checkout con tu propia cuenta: tarjetas, cuotas y dinero en cuenta. La plata va directo a vos." },
+  { icon: CreditCard, title: "Cobrá con Mercado Pago", text: "Carrito y checkout con tu propia cuenta: tarjetas, cuotas y dinero en cuenta. La plata va directo a vos. En el plan Premium." },
   { icon: Search, title: "Aparecé en Google", text: "SEO técnico automático: sitemap, datos estructurados, fichas para Google Shopping y respuestas para buscadores con IA." },
-  { icon: Truck, title: "Envíos y stock", text: "Opciones de entrega con precio, envío gratis desde un monto y control de stock que se descuenta solo." },
+  { icon: Truck, title: "Envíos y stock", text: "Opciones de entrega con precio, envío gratis desde un monto y control de stock que se descuenta solo. Desde el plan Profesional." },
   { icon: BarChart3, title: "Sabé qué funciona", text: "Clics a WhatsApp, consultas y llamadas por día. Conectás Google Analytics, Meta Pixel y Google Ads en un minuto." },
   { icon: Smartphone, title: "Vuela en el celular", text: "Imágenes optimizadas al subirlas y páginas que cargan al instante. Ahí es donde compra la mayoría de tus clientes." },
   { icon: Users, title: "Clientes que vuelven", text: "Cuentas de compradores, favoritos e historial de pedidos. Exportás tu base cuando quieras." },
@@ -223,12 +223,12 @@ export default function Landing() {
                 <div className="relative">
                   <LayoutGrid className="h-7 w-7 text-[var(--lp-accent)]" aria-hidden="true" />
                   <h3 className="mt-5 text-3xl font-bold tracking-tight">Vendé como te quede cómodo</h3>
-                  <p className="mt-2 max-w-xl text-lg text-white/70">Empezá como catálogo y pasate a cobrar online cuando quieras. Se cambia con un clic.</p>
+                  <p className="mt-2 max-w-xl text-lg text-white/70">Empezá como catálogo y pasate a cobrar online cuando quieras, cambiando de plan.</p>
                   <div className="mt-8 grid gap-3 sm:grid-cols-3">
                     {[
-                      { t: "Catálogo + WhatsApp", d: "Precios a la vista y consulta en un toque.", c: "var(--lp-wa)" },
-                      { t: "Carrito + pedido", d: "Arman el pedido y vos coordinás el pago.", c: "#f5b400" },
-                      { t: "Mercado Pago", d: "Checkout completo, cuotas y pago aprobado.", c: "var(--lp-mp)" },
+                      { t: "Catálogo + WhatsApp", d: "Precios a la vista y consulta en un toque. En todos los planes.", c: "var(--lp-wa)" },
+                      { t: "Carrito + pedido", d: "Arman el pedido y vos coordinás el pago. Desde el Profesional.", c: "#f5b400" },
+                      { t: "Mercado Pago", d: "Checkout completo, cuotas y pago aprobado. En el Premium.", c: "var(--lp-mp)" },
                     ].map((m) => (
                       <div key={m.t} className="rounded-2xl bg-white/[0.06] p-5 ring-1 ring-white/10">
                         <span className="block h-1.5 w-10 rounded-full" style={{ background: m.c }} />
@@ -324,7 +324,22 @@ export default function Landing() {
                     >
                       Empezar con {p.name} <ArrowRight className="h-4 w-4" aria-hidden="true" />
                     </Link>
-                    <ul className="mt-8 space-y-3 text-[15px]">
+                    <div className={cn("mt-8 rounded-2xl p-4", featured ? "bg-white/10" : "bg-[var(--lp-paper)]")}>
+                      <p className={cn("text-xs font-semibold uppercase tracking-[0.14em]", featured ? "text-white/70" : "text-[var(--lp-muted)]")}>Cómo vendés</p>
+                      <ul className="mt-3 space-y-2.5 text-[15px]">
+                        {salesFeatures(p).map((s) => (
+                          <li key={s.label} className={cn("flex gap-2.5", s.included ? "font-semibold" : featured ? "text-white/60" : "text-[var(--lp-muted)]")}>
+                            {s.included ? (
+                              <Check className={cn("mt-0.5 h-4.5 w-4.5 shrink-0", featured ? "text-[var(--lp-accent)]" : "text-[#1f7a46]")} aria-hidden="true" />
+                            ) : (
+                              <Minus className="mt-0.5 h-4.5 w-4.5 shrink-0" aria-hidden="true" />
+                            )}
+                            <span>{!s.included && <span className="sr-only">No incluye: </span>}{s.label}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                    <ul className="mt-6 space-y-3 text-[15px]">
                       {highlights(p).map((h) => (
                         <li key={h} className="flex gap-2.5"><Check className={cn("mt-0.5 h-4.5 w-4.5 shrink-0", featured ? "text-[var(--lp-accent)]" : "text-[#1f7a46]")} aria-hidden="true" />{h}</li>
                       ))}

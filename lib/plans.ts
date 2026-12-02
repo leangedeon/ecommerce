@@ -1,4 +1,4 @@
-import type { Branding, Content, HeroStyle, HomeSectionId, StoreModules } from "@/lib/types"
+import type { Branding, Content, HeroStyle, HomeSectionId, SalesMode, StoreModules } from "@/lib/types"
 
 /**
  * Planes comerciales. Es la misma fuente para el superadmin (botón "Aplicar
@@ -13,6 +13,8 @@ export type Plan = {
   price: number
   tagline: string
   look: string
+  /** Modo de venta más completo del plan. Cada uno incluye a los anteriores: catalog < cart < mercadopago. */
+  sales: SalesMode
   limits: { products: string; admins: string }
   modules: StoreModules
   design: PlanDesign
@@ -55,6 +57,7 @@ export const plans: Plan[] = [
     price: 78_000,
     tagline: "Tu catálogo online con WhatsApp, listo hoy mismo.",
     look: "Plantilla clara y prolija: tu logo y un color de marca, tipografía del sistema.",
+    sales: "catalog",
     limits: { products: "Hasta 100 productos", admins: "1 usuario administrador" },
     modules: { ...base, accounts: true },
     design: {
@@ -68,6 +71,7 @@ export const plans: Plan[] = [
     price: 179_000,
     tagline: "Una tienda con tu identidad, que vende y se mide.",
     look: "Tu paleta completa, tipografía de marca, portada con foto y secciones a elección.",
+    sales: "cart",
     limits: { products: "Hasta 1.000 productos", admins: "3 usuarios administradores" },
     modules: { ...base, search: true, brands: true, guides: true, accounts: true, favorites: true },
     design: { palette: "full", fonts: true, shape: true, heroStyles: ["split"], heroImage: true, stats: false, sections: null, effects: false, poster: false },
@@ -78,6 +82,7 @@ export const plans: Plan[] = [
     price: 275_000,
     tagline: "El diseño más completo y herramientas para vender más.",
     look: "Identidad visual a medida, pensada para tu rubro (como la versión actual de Reyma).",
+    sales: "mercadopago",
     limits: { products: "Productos ilimitados", admins: "Usuarios ilimitados" },
     modules: { ...base, search: true, brands: true, guides: true, accounts: true, favorites: true, compare: true, finance: true },
     design: fullDesign,
