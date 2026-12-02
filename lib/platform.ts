@@ -4,7 +4,7 @@
  * Cambiar el nombre acá lo cambia en todos lados.
  */
 export const platform = {
-  name: "Vidriera",
+  name: "MultiTiendas",
   tagline: "Tiendas online para negocios argentinos",
   /** WhatsApp comercial (solo dígitos, con 549…). Vacío = no se muestra. */
   whatsapp: process.env.NEXT_PUBLIC_PLATFORM_WHATSAPP ?? "",

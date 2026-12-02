@@ -1,5 +1,6 @@
 import { requireSuperadmin } from "@/lib/auth"
 import { AdminShell } from "@/components/admin/shell"
+import { platform } from "@/lib/platform"
 
 export const dynamic = "force-dynamic"
 
@@ -12,7 +13,7 @@ export default async function SuperadminLayout({ children }: { children: React.R
         { href: "/superadmin/tiendas/nueva", label: "Nueva tienda", icon: "Package", mobile: true },
         { href: "/superadmin/cuenta", label: "Mi cuenta", icon: "Settings", mobile: true },
       ]}
-      brand={{ name: "Plataforma", subtitle: "Superadmin" }}
+      brand={{ name: platform.name, subtitle: "Superadmin" }}
       user={{ name: s.name, email: s.email }}
       logoutEndpoint="/api/platform/logout"
       logoutRedirect="/superadmin/login"

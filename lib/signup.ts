@@ -3,7 +3,7 @@ import { db, T } from "@/lib/db"
 import { slugify } from "@/lib/utils"
 
 /** Subdominios que no puede tomar una tienda. */
-export const RESERVED_SLUGS = ["www", "admin", "api", "app", "mail", "superadmin", "static", "cdn", "cuenta", "registro", "ingresar", "soporte", "ayuda", "blog", "tienda", "tiendas", "demo", "vidriera"]
+export const RESERVED_SLUGS = ["www", "admin", "api", "app", "mail", "superadmin", "static", "cdn", "cuenta", "registro", "ingresar", "soporte", "ayuda", "blog", "tienda", "tiendas", "demo", "multitienda", "multitiendas"]
 
 export function cleanSlug(v: string) {
   return slugify(v).slice(0, 40).replace(/-+$/, "")

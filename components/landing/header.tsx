@@ -29,8 +29,8 @@ export function LandingHeader({ minimal }: { minimal?: boolean }) {
 
   return (
     <header className={cn("sticky top-0 z-50 transition-[background,box-shadow] duration-300", scrolled || open ? "bg-[var(--lp-paper)]/90 shadow-[0_1px_0_var(--lp-line)] backdrop-blur-md" : "bg-transparent")}>
-      <div className="mx-auto flex h-16 max-w-7xl items-center gap-6 px-5 md:h-18 md:px-8">
-        <Link href="/" aria-label="Inicio" className="shrink-0">
+      <div className="mx-auto flex h-16 max-w-7xl items-center gap-3 px-5 sm:gap-6 md:h-18 md:px-8">
+        <Link href="/" aria-label="Inicio" className="flex shrink-0">
           <Logo />
         </Link>
         {!minimal && (
@@ -46,10 +46,10 @@ export function LandingHeader({ minimal }: { minimal?: boolean }) {
           <Link href="/ingresar" className="hidden h-11 items-center rounded-full px-4 text-[15px] font-semibold hover:bg-[var(--lp-paper-2)] sm:inline-flex">
             Ingresar
           </Link>
-          {!minimal && <Link href="/registro" className="group inline-flex h-11 items-center gap-1.5 whitespace-nowrap rounded-full bg-[var(--lp-ink)] px-5 text-[15px] font-semibold text-white transition-transform hover:-translate-y-px active:translate-y-0">
+          {!minimal && <Link href="/registro" className="group inline-flex h-11 items-center gap-1.5 whitespace-nowrap rounded-full bg-[var(--lp-ink)] px-3.5 text-[15px] max-[359px]:hidden sm:px-5 font-semibold text-white transition-transform hover:-translate-y-px active:translate-y-0">
             <span className="sm:hidden">Empezar</span>
             <span className="hidden sm:inline">Crear mi tienda</span>
-            <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+            <ArrowRight className="hidden h-4 w-4 transition-transform sm:block group-hover:translate-x-0.5" aria-hidden="true" />
           </Link>}
           {!minimal && (
             <button type="button" onClick={() => setOpen((v) => !v)} aria-expanded={open} aria-label={open ? "Cerrar menú" : "Abrir menú"} className="grid h-11 w-11 place-items-center rounded-full hover:bg-[var(--lp-paper-2)] lg:hidden">
