@@ -11,7 +11,7 @@ const slugify = (t: string) =>
 
 const field = "h-13 w-full rounded-xl bg-white px-4 text-base outline-none ring-1 ring-[var(--lp-line)] transition-shadow placeholder:text-[#a59f93] focus:ring-2 focus:ring-[var(--lp-ink)]"
 
-export function SignupForm({ plans, initialPlan, rootDomain }: { plans: PlanOpt[]; initialPlan: string; rootDomain: string }) {
+export function SignupForm({ plans, initialPlan, hostSuffix }: { plans: PlanOpt[]; initialPlan: string; hostSuffix: string }) {
   const [plan, setPlan] = useState(initialPlan)
   const [storeName, setStoreName] = useState("")
   const [slug, setSlug] = useState("")
@@ -69,7 +69,7 @@ export function SignupForm({ plans, initialPlan, rootDomain }: { plans: PlanOpt[
         }
       }}
     >
-      <fieldset className="space-y-4">
+      <fieldset className="min-w-0 space-y-4">
         <legend className="text-sm font-semibold uppercase tracking-[0.14em] text-[var(--lp-muted)]">1 · Tu tienda</legend>
         <label className="block">
           <span className="text-[15px] font-medium">Nombre de tu negocio</span>
@@ -86,10 +86,10 @@ export function SignupForm({ plans, initialPlan, rootDomain }: { plans: PlanOpt[
                 setSlug(slugify(e.target.value))
               }}
               placeholder="tunegocio"
-              className="h-13 min-w-0 flex-1 bg-transparent pl-4 text-base outline-none"
+              className="h-13 w-0 min-w-0 flex-1 bg-transparent pl-4 text-base outline-none"
               aria-describedby="slug-help"
             />
-            <span className="shrink-0 pr-4 text-[var(--lp-muted)]">.{rootDomain}</span>
+            <span className="shrink-0 pr-4 text-sm text-[var(--lp-muted)] sm:text-base">{hostSuffix}</span>
           </div>
           <p id="slug-help" className="mt-1.5 flex min-h-5 items-center gap-1.5 text-sm" aria-live="polite">
             {slugState.checking ? (
@@ -105,7 +105,7 @@ export function SignupForm({ plans, initialPlan, rootDomain }: { plans: PlanOpt[
         </div>
       </fieldset>
 
-      <fieldset className="space-y-4">
+      <fieldset className="min-w-0 space-y-4">
         <legend className="text-sm font-semibold uppercase tracking-[0.14em] text-[var(--lp-muted)]">2 · Tus datos</legend>
         <div className="grid gap-4 sm:grid-cols-2">
           <label className="block">

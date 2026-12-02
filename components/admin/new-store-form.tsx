@@ -6,7 +6,7 @@ import { createStore } from "@/lib/actions/platform"
 import { slugify } from "@/lib/utils"
 import { Card, SaveBar, TextField } from "@/components/admin/ui"
 
-export function NewStoreForm({ rootDomain }: { rootDomain: string }) {
+export function NewStoreForm({ hostSuffix }: { hostSuffix: string }) {
   const router = useRouter()
   const [f, setF] = useState({ name: "", slug: "", adminEmail: "", adminName: "", adminPassword: "" })
   const [error, setError] = useState("")
@@ -28,7 +28,7 @@ export function NewStoreForm({ rootDomain }: { rootDomain: string }) {
       <Card title="Tienda">
         <div className="space-y-4">
           <TextField label="Nombre comercial" value={f.name} onChange={(v) => set("name", v)} required placeholder="Ej: REYMA" />
-          <TextField label="Subdominio" hint={`${slug || "mitienda"}.${rootDomain}. El dominio propio se carga después.`} value={f.slug} onChange={(v) => set("slug", slugify(v))} placeholder={slugify(f.name)} />
+          <TextField label="Subdominio" hint={`${slug || "mitienda"}${hostSuffix}. El dominio propio se carga después.`} value={f.slug} onChange={(v) => set("slug", slugify(v))} placeholder={slugify(f.name)} />
         </div>
       </Card>
       <Card title="Administrador de la tienda" description="Opcional. Es quien carga productos y ve consultas. Lo podés crear después.">

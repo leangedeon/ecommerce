@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation"
 import { getStoreRowById } from "@/lib/stores"
 import { normalizeStore, defaultMail, merge } from "@/lib/defaults"
-import { storeRootDomain } from "@/lib/hosts"
+import { storeHostSuffix } from "@/lib/hosts"
 import { adminStaff } from "@/lib/admin-data"
 import { PageHeader } from "@/components/admin/ui"
 import { StoreEditor } from "@/components/admin/store-editor"
@@ -39,7 +39,7 @@ export default async function StorePage({ params, searchParams }: { params: Prom
         general={{ name: row.name, legalName: row.legal_name, slug: row.slug, customDomain: row.custom_domain ?? "", status: row.status, salesMode: row.sales_mode, plan: row.plan, notes: row.notes }}
         mail={{ gmailUser: mail.gmailUser, fromName: mail.fromName, notifyTo: mail.notifyTo, hasPassword: !!mail.gmailAppPasswordEnc }}
         staff={staff}
-        rootDomain={storeRootDomain()}
+        hostSuffix={storeHostSuffix()}
         initialTab={(await searchParams).tab}
       />
     </>

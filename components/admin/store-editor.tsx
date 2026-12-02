@@ -37,14 +37,14 @@ export function StoreEditor({
   general: g0,
   mail,
   staff,
-  rootDomain,
+  hostSuffix,
   initialTab,
 }: {
   store: Store
   general: General
   mail: { gmailUser: string; fromName: string; notifyTo: string; hasPassword: boolean }
   staff: StaffRow[]
-  rootDomain: string
+  hostSuffix: string
   initialTab?: string
 }) {
   const router = useRouter()
@@ -124,7 +124,7 @@ export function StoreEditor({
             value={general}
             onChange={touch(setGeneral, "general")}
             storeId={store.id}
-            rootDomain={rootDomain}
+            hostSuffix={hostSuffix}
             onApplyPlan={async (id) => {
               const p = planById(id)
               if (!p) return { error: "Plan desconocido." }

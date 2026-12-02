@@ -10,7 +10,7 @@ import { Button, Card, Field, Input, Select, TextField } from "@/components/admi
 
 export type General = { name: string; legalName: string; slug: string; customDomain: string; status: StoreStatus; salesMode: SalesMode; plan: string; notes: string }
 
-export function GeneralTab({ value: v, onChange, storeId, rootDomain, onApplyPlan }: { value: General; onChange: (v: General) => void; storeId: string; rootDomain: string; onApplyPlan?: (planId: string) => Promise<{ ok?: string; error?: string }> }) {
+export function GeneralTab({ value: v, onChange, storeId, hostSuffix, onApplyPlan }: { value: General; onChange: (v: General) => void; storeId: string; hostSuffix: string; onApplyPlan?: (planId: string) => Promise<{ ok?: string; error?: string }> }) {
   const set = <K extends keyof General>(k: K, x: General[K]) => onChange({ ...v, [k]: x })
   const [applying, startApply] = useTransition()
   const [applied, setApplied] = useState<{ ok?: string; error?: string }>({})
@@ -24,7 +24,7 @@ export function GeneralTab({ value: v, onChange, storeId, rootDomain, onApplyPla
       </Card>
       <Card title="Dominio" description="El sitio responde en el subdominio y en el dominio propio. La URL canónica (SEO) es el dominio propio si está cargado.">
         <div className="grid gap-4 sm:grid-cols-2">
-          <TextField label="Subdominio" hint={`${v.slug}.${rootDomain}`} value={v.slug} onChange={(x) => set("slug", slugify(x))} required />
+          <TextField label="Subdominio" hint={`${v.slug}${hostSuffix}`} value={v.slug} onChange={(x) => set("slug", slugify(x))} required />
           <TextField label="Dominio propio" hint="Sin https ni www. Apuntá el DNS (CNAME / A) al hosting." value={v.customDomain} onChange={(x) => set("customDomain", x)} placeholder="reyma.com.ar" />
         </div>
       </Card>

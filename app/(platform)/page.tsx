@@ -4,7 +4,7 @@ import {
   ArrowRight, BarChart3, Check, CreditCard, Globe2, LayoutGrid, MessageCircle, Minus, Palette, Search, ShoppingBag, Smartphone, Sparkles, Truck, Users, X,
 } from "lucide-react"
 import { platform, platformUrl } from "@/lib/platform"
-import { storeRootDomain, storeUrl } from "@/lib/hosts"
+import { storeHostSuffix, storeUrl } from "@/lib/hosts"
 import { featureRows, featuredPlan, formatArs, highlights, plans } from "@/lib/plan-features"
 import { GRACE_DAYS } from "@/lib/billing-rules"
 import { landingFonts } from "@/lib/landing-fonts"
@@ -37,7 +37,7 @@ const faqs = [
   { q: "¿Cómo pago el plan?", a: "Con débito automático mensual de Mercado Pago: tarjeta de crédito, de débito o dinero en cuenta. Te registrás, autorizás el débito y la tienda se publica apenas se acredita." },
   { q: "¿Puedo cancelar cuando quiera?", a: "Sí, desde tu cuenta, sin llamados ni permanencia. La tienda sigue online hasta el último día que pagaste." },
   { q: "¿Qué pasa si un mes no se acredita el pago?", a: `Te avisamos por email y tenés ${GRACE_DAYS} días de gracia. Si no se regulariza, la tienda se pausa, pero no se borra nada: tus productos, fotos y configuración quedan guardados y vuelve a estar online apenas pagás.` },
-  { q: "¿Puedo usar mi propio dominio?", a: `Sí. Arrancás con una dirección del tipo tunegocio.${storeRootDomain()} y, cuando quieras, conectamos tu dominio (.com.ar o .com) sin costo extra. Solo escribinos.` },
+  { q: "¿Puedo usar mi propio dominio?", a: `Sí. Arrancás con una dirección del tipo tunegocio${storeHostSuffix()} y, cuando quieras, conectamos tu dominio (.com.ar o .com) sin costo extra. Solo escribinos.` },
   { q: "¿Puedo vender sin cobrar online?", a: "Sí. Podés usar la tienda como catálogo con botón de WhatsApp, recibir pedidos con carrito y coordinar el pago, o cobrar online con Mercado Pago. Lo cambiás cuando quieras." },
   { q: "¿Puedo cambiar de plan?", a: "Sí, en cualquier momento desde tu cuenta. El cambio se aplica apenas Mercado Pago autoriza el nuevo débito." },
 ]
@@ -69,7 +69,7 @@ const features = [
 ]
 
 export default function Landing() {
-  const root = storeRootDomain()
+  const suffix = storeHostSuffix()
   const jsonLd = [
     { "@context": "https://schema.org", "@type": "Organization", name: platform.name, url: platformUrl(), logo: `${platformUrl()}/icon.svg` },
     {
@@ -191,7 +191,7 @@ export default function Landing() {
             </div>
             <ol className="mt-14 grid gap-5 md:grid-cols-3">
               {[
-                { n: "01", title: "Creá tu cuenta", text: `Nombre de tu negocio, tu email y listo. Tu tienda ya tiene su dirección: tunegocio.${root}.`, icon: Sparkles },
+                { n: "01", title: "Creá tu cuenta", text: `Nombre de tu negocio, tu email y listo. Tu tienda ya tiene su dirección: tunegocio${suffix}.`, icon: Sparkles },
                 { n: "02", title: "Activá tu plan", text: "Elegís el plan y autorizás el débito mensual con Mercado Pago. Tu tienda se publica apenas se acredita.", icon: CreditCard },
                 { n: "03", title: "Cargá y compartí", text: "Subí tu logo y tus productos (desde el celu también) y compartí el link en Instagram, WhatsApp y Google.", icon: ShoppingBag },
               ].map((s) => (
@@ -246,7 +246,7 @@ export default function Landing() {
                 <h3 className="mt-5 text-3xl font-bold tracking-tight">Tu dirección, desde el primer minuto</h3>
                 <p className="mt-2 text-lg text-white/85">Y cuando quieras, tu propio dominio. Lo conectamos nosotros.</p>
                 <div className="mt-auto space-y-2 pt-8 font-mono text-sm">
-                  <p className="truncate rounded-xl bg-white/15 px-4 py-3">tunegocio.{root}</p>
+                  <p className="truncate rounded-xl bg-white/15 px-4 py-3">tunegocio{suffix}</p>
                   <p className="truncate rounded-xl bg-white px-4 py-3 font-semibold text-[var(--lp-ink)]">tunegocio.com.ar ✓</p>
                 </div>
               </div>

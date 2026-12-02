@@ -91,5 +91,6 @@ Migración: `supabase/migrations/003_billing.sql`.
 
 - `PLATFORM_HOSTS`: host de la plataforma: landing, registro, `/cuenta` y `/superadmin` (ej. `tudominio.com`).
 - `STORE_ROOT_DOMAIN`: dominio para los subdominios de las tiendas (ej. `tiendas.tudominio.com`, con DNS wildcard).
+  Sin dominio propio: `-multitiendas.vercel.app` (con guion adelante) da `patitas-multitiendas.vercel.app`; cada dirección se agrega a mano en Vercel.
 - Cada dominio propio de cliente se agrega en el hosting (Vercel: Domains) y se carga en la pestaña General de la tienda.
 - `JWT_SECRET` y `ENCRYPTION_KEY` son propios de esta plataforma. Si cambia `ENCRYPTION_KEY` hay que volver a cargar las claves de Gmail.
