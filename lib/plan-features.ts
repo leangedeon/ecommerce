@@ -29,6 +29,7 @@ export const featureRows: { group: string; rows: FeatureRow[] }[] = [
     group: "Ventas",
     rows: [
       ...salesSteps.map((s) => ({ label: s.label, value: (p: Plan) => planAllowsSales(p.id, s.mode) })),
+      { label: "Comisión por ventas", value: () => "0%" },
       { label: "Stock, envíos y envío gratis", value: (p) => p.sales !== "catalog" },
       { label: "Cuentas de clientes", value: (p) => p.modules.accounts },
       { label: "Favoritos", value: (p) => p.modules.favorites },

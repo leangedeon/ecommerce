@@ -1,6 +1,6 @@
 import type { Metadata } from "next"
 import Link from "next/link"
-import {
+import { BadgePercent,
   ArrowRight, BarChart3, Check, CreditCard, Globe2, LayoutGrid, MessageCircle, Minus, Palette, Search, ShoppingBag, Smartphone, Sparkles, Truck, Users, X,
 } from "lucide-react"
 import { platform, platformUrl } from "@/lib/platform"
@@ -33,12 +33,12 @@ const rubros = ["Indumentaria", "Muebles y deco", "Pet shops", "Maquinaria", "Ou
 
 const faqs = [
   { q: "¿Necesito saber de diseño o de programación?", a: "No. Elegís tu logo, tu color y cargás productos desde el panel, también desde el celular. La tienda se arma sola con un diseño profesional, rápido y adaptado a cualquier pantalla." },
-  { q: "¿Cobran comisión por mis ventas?", a: "No. Pagás solo el plan mensual. Lo que vendés con Mercado Pago entra directo a tu cuenta de Mercado Pago, con la comisión habitual de Mercado Pago y nada más." },
+  { q: "¿Cobran comisión por mis ventas?", a: "No, nunca, en ningún plan. Pagás solo el plan mensual. Lo que vendés con Mercado Pago entra directo a tu cuenta de Mercado Pago, con la comisión habitual de Mercado Pago y nada más." },
   { q: "¿Cómo pago el plan?", a: "Con débito automático mensual de Mercado Pago: tarjeta de crédito, de débito o dinero en cuenta. Te registrás, autorizás el débito y la tienda se publica apenas se acredita." },
   { q: "¿Puedo cancelar cuando quiera?", a: "Sí, desde tu cuenta, sin llamados ni permanencia. La tienda sigue online hasta el último día que pagaste." },
   { q: "¿Qué pasa si un mes no se acredita el pago?", a: `Te avisamos por email y tenés ${GRACE_DAYS} días de gracia. Si no se regulariza, la tienda se pausa, pero no se borra nada: tus productos, fotos y configuración quedan guardados y vuelve a estar online apenas pagás.` },
   { q: "¿Puedo usar mi propio dominio?", a: `Sí. Arrancás con una dirección del tipo tunegocio${storeHostSuffix()} y, cuando quieras, conectamos tu dominio (.com.ar o .com) sin costo extra. Solo escribinos.` },
-  { q: "¿Puedo vender sin cobrar online?", a: "Sí. Con el plan Esencial tus clientes te consultan por WhatsApp. El Profesional suma pedidos con carrito, y el pago lo coordinás vos. El Premium suma el cobro online con Mercado Pago." },
+  { q: "¿Puedo vender sin cobrar online?", a: "Sí. Con cualquier plan podés recibir consultas por WhatsApp y pedidos con carrito, y el pago lo coordinás vos. El cobro online con Mercado Pago está desde el plan Profesional." },
   { q: "¿Puedo cambiar de plan?", a: "Sí, en cualquier momento desde tu cuenta. El cambio se aplica apenas Mercado Pago autoriza el nuevo débito." },
 ]
 
@@ -60,9 +60,9 @@ const showcase: ShowcaseItem[] = [
 const features = [
   { icon: Palette, title: "Tu marca, no la nuestra", text: "Tu logo, tus colores y tu tipografía. Nada de “hecho con…” en tu tienda." },
   { icon: MessageCircle, title: "WhatsApp que vende", text: "Botón flotante con áreas (ventas, mayoristas, postventa) y el mensaje ya armado con el producto que miran." },
-  { icon: CreditCard, title: "Cobrá con Mercado Pago", text: "Carrito y checkout con tu propia cuenta: tarjetas, cuotas y dinero en cuenta. La plata va directo a vos. En el plan Premium." },
+  { icon: CreditCard, title: "Cobrá con Mercado Pago", text: "Carrito y checkout con tu propia cuenta: tarjetas, cuotas y dinero en cuenta. La plata va directo a vos. Desde el plan Profesional." },
   { icon: Search, title: "Aparecé en Google", text: "SEO técnico automático: sitemap, datos estructurados, fichas para Google Shopping y respuestas para buscadores con IA." },
-  { icon: Truck, title: "Envíos y stock", text: "Opciones de entrega con precio, envío gratis desde un monto y control de stock que se descuenta solo. Desde el plan Profesional." },
+  { icon: Truck, title: "Envíos y stock", text: "Opciones de entrega con precio, envío gratis desde un monto y control de stock que se descuenta solo. En todos los planes." },
   { icon: BarChart3, title: "Sabé qué funciona", text: "Clics a WhatsApp, consultas y llamadas por día. Conectás Google Analytics, Meta Pixel y Google Ads en un minuto." },
   { icon: Smartphone, title: "Vuela en el celular", text: "Imágenes optimizadas al subirlas y páginas que cargan al instante. Ahí es donde compra la mayoría de tus clientes." },
   { icon: Users, title: "Clientes que vuelven", text: "Cuentas de compradores, favoritos e historial de pedidos. Exportás tu base cuando quieras." },
@@ -227,8 +227,8 @@ export default function Landing() {
                   <div className="mt-8 grid gap-3 sm:grid-cols-3">
                     {[
                       { t: "Catálogo + WhatsApp", d: "Precios a la vista y consulta en un toque. En todos los planes.", c: "var(--lp-wa)" },
-                      { t: "Carrito + pedido", d: "Arman el pedido y vos coordinás el pago. Desde el Profesional.", c: "#f5b400" },
-                      { t: "Mercado Pago", d: "Checkout completo, cuotas y pago aprobado. En el Premium.", c: "var(--lp-mp)" },
+                      { t: "Carrito + pedido", d: "Arman el pedido y vos coordinás el pago. En todos los planes.", c: "#f5b400" },
+                      { t: "Mercado Pago", d: "Checkout completo, cuotas y pago aprobado. Desde el Profesional.", c: "var(--lp-mp)" },
                     ].map((m) => (
                       <div key={m.t} className="rounded-2xl bg-white/[0.06] p-5 ring-1 ring-white/10">
                         <span className="block h-1.5 w-10 rounded-full" style={{ background: m.c }} />
@@ -314,6 +314,9 @@ export default function Landing() {
                     <p className="mt-6 flex items-baseline gap-1.5">
                       <span className="text-5xl font-extrabold tabular-nums tracking-[-0.04em]">{formatArs(p.price)}</span>
                       <span className={featured ? "text-white/60" : "text-[var(--lp-muted)]"}>/mes</span>
+                    </p>
+                    <p className={cn("mt-3 flex items-center gap-2 text-[15px] font-semibold", featured ? "text-white" : "text-[#1f7a46]")}>
+                      <BadgePercent className={cn("h-5 w-5 shrink-0", featured && "text-[var(--lp-accent)]")} aria-hidden="true" /> Sin comisión por ventas. ¡Nunca!
                     </p>
                     <Link
                       href={`/registro?plan=${p.id}`}
