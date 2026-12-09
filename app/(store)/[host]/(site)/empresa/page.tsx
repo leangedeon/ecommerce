@@ -6,6 +6,7 @@ import { pageMetadata } from "@/lib/seo"
 import { PageHero } from "@/components/store/page-hero"
 import { Icon } from "@/components/store/icons"
 import Link from "next/link"
+import { StoreMap } from "@/components/store/store-map"
 
 export async function generateMetadata({ params }: { params: HostParams }) {
   const store = await storeFromParams(params)
@@ -36,11 +37,6 @@ export default async function AboutPage({ params }: { params: HostParams }) {
             {contact.phoneDisplay && <li><a href={`tel:${contact.phone}`} className="flex gap-2"><Phone className="h-4 w-4 text-signal-strong" aria-hidden="true" /> {contact.phoneDisplay}</a></li>}
             {contact.email && <li><a href={`mailto:${contact.email}`} className="flex gap-2 break-all"><Mail className="h-4 w-4 shrink-0 text-signal-strong" aria-hidden="true" /> {contact.email}</a></li>}
           </ul>
-          {contact.mapsQuery && (
-            <a href={contact.mapsUrl || `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(contact.mapsQuery)}`} target="_blank" rel="noopener" className="inline-flex h-11 items-center rounded-brand bg-ink px-4 text-sm font-semibold text-on-ink">
-              Cómo llegar
-            </a>
-          )}
         </aside>
       </section>
       {c.pillars.length > 0 && (
@@ -71,6 +67,7 @@ export default async function AboutPage({ params }: { params: HostParams }) {
           </div>
         </section>
       )}
+      <StoreMap store={store} />
     </>
   )
 }

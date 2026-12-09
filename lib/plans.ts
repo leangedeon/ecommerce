@@ -42,10 +42,12 @@ export type PlanDesign = {
   /** Grilla técnica, brillo de color y franjas de marca. */
   effects: boolean
   poster: boolean
+  /** Mapa con la dirección de la tienda: "compact" dentro del contenido, "wide" a todo el ancho. */
+  map: "compact" | "wide"
 }
 
 export const fullDesign: PlanDesign = {
-  palette: "full", fonts: true, shape: true, heroStyles: ["split", "full", "simple"], heroImage: true, stats: true, sections: null, effects: true, poster: true,
+  palette: "full", fonts: true, shape: true, heroStyles: ["split", "full", "simple"], heroImage: true, stats: true, sections: null, effects: true, poster: true, map: "wide",
 }
 
 const base: StoreModules = {
@@ -67,7 +69,7 @@ export const plans: Plan[] = [
     modules: { ...base, accounts: true },
     design: {
       palette: "primary", fonts: false, shape: false, heroStyles: ["simple"], heroImage: false, stats: false,
-      sections: ["categories", "featured", "pillars", "faq", "cta"], effects: false, poster: false,
+      sections: ["categories", "featured", "pillars", "faq", "cta"], effects: false, poster: false, map: "compact",
     },
   },
   {
@@ -80,7 +82,7 @@ export const plans: Plan[] = [
     sales: "mercadopago",
     limits: { products: "Hasta 1.000 productos", admins: "1 usuario administrador" },
     modules: { ...base, search: true, brands: true, guides: true, accounts: true, favorites: true },
-    design: { palette: "full", fonts: true, shape: true, heroStyles: ["split"], heroImage: true, stats: false, sections: null, effects: false, poster: false },
+    design: { palette: "full", fonts: true, shape: true, heroStyles: ["split"], heroImage: true, stats: false, sections: null, effects: false, poster: false, map: "compact" },
   },
   {
     id: "premium",

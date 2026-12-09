@@ -16,6 +16,7 @@ import { JsonLd } from "@/components/store/json-ld"
 import { Icon } from "@/components/store/icons"
 import { PostCard } from "@/components/store/post-card"
 import { Price } from "@/components/store/price"
+import { StoreMap } from "@/components/store/store-map"
 
 export default async function Home({ params }: { params: HostParams }) {
   const store = await storeFromParams(params)
@@ -169,6 +170,8 @@ export default async function Home({ params }: { params: HostParams }) {
       )}
 
       {c.homeSections.map((id) => sections[id])}
+
+      <StoreMap store={store} />
 
       {modules.compare && <CompareBar />}
     </>

@@ -4,6 +4,7 @@ import { pageMetadata } from "@/lib/seo"
 import { PageHero } from "@/components/store/page-hero"
 import { ContactForm } from "@/components/store/contact-form"
 import { WhatsappButton } from "@/components/store/ui"
+import { StoreMap } from "@/components/store/store-map"
 
 export async function generateMetadata({ params }: { params: HostParams }) {
   const store = await storeFromParams(params)
@@ -34,6 +35,7 @@ export default async function ContactPage({ params }: { params: HostParams }) {
           </ul>
         </aside>
       </section>
+      <StoreMap store={store} />
     </>
   )
 }

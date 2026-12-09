@@ -235,6 +235,8 @@ export type Store = {
   plan: string
   /** Efectos visuales del plan (grilla, brillo, franjas). */
   effects: boolean
+  /** Tamaño del mapa con la dirección, según el plan. */
+  mapSize: "compact" | "wide"
   checkout: CheckoutSettings
   /** Mercado Pago conectado (hay access token cargado). */
   mpReady: boolean

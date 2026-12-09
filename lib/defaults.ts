@@ -161,6 +161,7 @@ export function normalizeStore(row: StoreRow, { asSaved = false } = {}): Store {
     salesMode: asSaved ? row.sales_mode : effectiveSales(row.plan, row.sales_mode),
     plan: row.plan ?? "",
     effects: design.effects,
+    mapSize: design.map,
     checkout: merge(defaultCheckout, row.checkout ?? {}),
     mpReady: !!row.payments?.mpAccessTokenEnc,
     modules: merge(defaultModules, row.modules),
