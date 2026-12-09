@@ -4,7 +4,7 @@ import { Check } from "lucide-react"
 import { getSession } from "@/lib/auth"
 import { storeHostSuffix } from "@/lib/hosts"
 import { platform } from "@/lib/platform"
-import { featuredPlan, formatArs, plans } from "@/lib/plan-features"
+import { featuredPlan, formatArs, selfServePlans as plans } from "@/lib/plan-features"
 import { GRACE_DAYS } from "@/lib/billing-rules"
 import { landingFonts } from "@/lib/landing-fonts"
 import { LandingHeader } from "@/components/landing/header"
@@ -33,7 +33,7 @@ export default async function SignupPage({ searchParams }: { searchParams: Promi
           </h1>
           <p className="mt-4 max-w-lg text-lg text-[var(--lp-ink-2)]">Tres pasos y la tenés. Después la personalizás con calma desde tu panel.</p>
           <div className="mt-10">
-            <SignupForm plans={plans.map((p) => ({ id: p.id, name: p.name, price: formatArs(p.price), tagline: p.tagline }))} initialPlan={initial} hostSuffix={storeHostSuffix()} />
+            <SignupForm plans={plans.map((p) => ({ id: p.id, name: p.name, price: formatArs(p.price!), tagline: p.tagline }))} initialPlan={initial} hostSuffix={storeHostSuffix()} />
           </div>
           <p className="mt-8 text-center text-[15px] text-[var(--lp-muted)]">
             ¿Ya tenés cuenta? <a href="/ingresar" className="font-semibold text-[var(--lp-ink)] underline underline-offset-4">Ingresá</a>

@@ -45,7 +45,7 @@ export function GeneralTab({ value: v, onChange, storeId, hostSuffix, onApplyPla
                 <option value="">Sin plan</option>
                 {plans.map((p) => (
                   <option key={p.id} value={p.id}>
-                    {p.name} · ${p.price.toLocaleString("es-AR")} / mes
+                    {p.name} · {p.price === null ? "a consultar" : `$${p.price.toLocaleString("es-AR")} / mes`}{p.public ? "" : " (fuera de la oferta)"}
                   </option>
                 ))}
                 {v.plan && !planById(v.plan) && <option value={v.plan}>{v.plan}</option>}

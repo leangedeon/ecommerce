@@ -1,6 +1,6 @@
 import { currentHost, getSession } from "@/lib/auth"
 import { isPlatformHost } from "@/lib/hosts"
-import { planById } from "@/lib/plans"
+import { canPayOnline, planById } from "@/lib/plans"
 import { ownerStore } from "@/lib/owners"
 import { startSubscription } from "@/lib/billing"
 import { fail, json, rateLimit, readJson, sameOrigin, str } from "@/lib/api"
@@ -15,6 +15,7 @@ export async function POST(req: Request) {
   if (!plan) return fail("Elegí un plan.")
   const store = await ownerStore(s.userId, s.storeId)
   if (!store) return fail("No encontramos tu tienda.", 404)
+  if (!canPayOnline(plan, store.plan)) return fail(plan.price === null ? `El plan ${plan.name} se contrata por WhatsApp.` : "Elegí un plan.")
   try {
     return json({ url: await startSubscription(store.id, plan.id, s.email) })
   } catch (e) {

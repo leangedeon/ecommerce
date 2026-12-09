@@ -5,7 +5,7 @@ import { BadgePercent,
 } from "lucide-react"
 import { platform, platformUrl } from "@/lib/platform"
 import { storeHostSuffix, storeUrl } from "@/lib/hosts"
-import { featureRows, featuredPlan, formatArs, highlights, plans, salesFeatures } from "@/lib/plan-features"
+import { featureRows, featuredPlan, formatArs, highlights, priceLabel, publicPlans as plans, salesFeatures, selfServePlans } from "@/lib/plan-features"
 import { GRACE_DAYS } from "@/lib/billing-rules"
 import { landingFonts } from "@/lib/landing-fonts"
 import { LandingHeader } from "@/components/landing/header"
@@ -51,10 +51,6 @@ const showcase: ShowcaseItem[] = [
     id: "andes", name: "Andes Outdoor", rubro: "Outdoor y montaña", plan: "Premium", img: "/landing/andes-desktop.webp", domain: "andesoutdoor.com.ar", url: storeUrl({ slug: "andes" }), color: "#f26a1b",
     points: ["Portada de impacto con foto a todo el ancho", "Comparador y simulador de cuotas", "Envío gratis desde un monto y cambios sin cargo"],
   },
-  {
-    id: "patitas", name: "Patitas Market", rubro: "Pet shop", plan: "Esencial", img: "/landing/patitas-desktop.webp", domain: "patitasmarket.com.ar", url: storeUrl({ slug: "patitas" }), color: "#f47b20",
-    points: ["Plantilla clara con el logo y el color de la marca", "Consultas por WhatsApp en un toque", "Lista en una tarde, sin diseñador"],
-  },
 ]
 
 const features = [
@@ -79,7 +75,7 @@ export default function Landing() {
       applicationCategory: "BusinessApplication",
       operatingSystem: "Web",
       description,
-      offers: plans.map((p) => ({ "@type": "Offer", name: `Plan ${p.name}`, price: p.price, priceCurrency: "ARS", category: "subscription" })),
+      offers: selfServePlans.map((p) => ({ "@type": "Offer", name: `Plan ${p.name}`, price: p.price, priceCurrency: "ARS", category: "subscription" })),
     },
     { "@context": "https://schema.org", "@type": "FAQPage", mainEntity: faqs.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })) },
   ]
@@ -312,21 +308,32 @@ export default function Landing() {
                     <h3 className="text-lg font-semibold">{p.name}</h3>
                     <p className={cn("mt-1 min-h-12 text-[15px]", featured ? "text-white/70" : "text-[var(--lp-muted)]")}>{p.tagline}</p>
                     <p className="mt-6 flex items-baseline gap-1.5">
-                      <span className="text-5xl font-extrabold tabular-nums tracking-[-0.04em]">{formatArs(p.price)}</span>
-                      <span className={featured ? "text-white/60" : "text-[var(--lp-muted)]"}>/mes</span>
+                      <span className={cn("font-extrabold tabular-nums tracking-[-0.04em]", p.price === null ? "text-4xl leading-[3rem]" : "text-5xl")}>{priceLabel(p)}</span>
+                      {p.price !== null && <span className={featured ? "text-white/60" : "text-[var(--lp-muted)]"}>/mes</span>}
                     </p>
                     <p className={cn("mt-3 flex items-center gap-2 text-[15px] font-semibold", featured ? "text-white" : "text-[#1f7a46]")}>
                       <BadgePercent className={cn("h-5 w-5 shrink-0", featured && "text-[var(--lp-accent)]")} aria-hidden="true" /> Sin comisión por ventas. ¡Nunca!
                     </p>
-                    <Link
-                      href={`/registro?plan=${p.id}`}
-                      className={cn(
-                        "mt-7 inline-flex h-13 items-center justify-center gap-2 rounded-full text-base font-semibold transition-transform hover:-translate-y-0.5",
-                        featured ? "bg-[var(--lp-accent)] text-white" : "bg-[var(--lp-ink)] text-white",
-                      )}
-                    >
-                      Empezar con {p.name} <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                    </Link>
+                    {p.price === null ? (
+                      <a
+                        href={platform.whatsapp ? `https://wa.me/${platform.whatsapp}?text=${encodeURIComponent(`Hola! Quiero consultar por el plan ${p.name} de ${platform.name}`)}` : "#preguntas"}
+                        target={platform.whatsapp ? "_blank" : undefined}
+                        rel="noopener"
+                        className="mt-7 inline-flex h-13 items-center justify-center gap-2 rounded-full bg-[var(--lp-wa)] text-base font-semibold text-[#0b3d1f] transition-transform hover:-translate-y-0.5"
+                      >
+                        <MessageCircle className="h-5 w-5" aria-hidden="true" /> Hablemos por WhatsApp
+                      </a>
+                    ) : (
+                      <Link
+                        href={`/registro?plan=${p.id}`}
+                        className={cn(
+                          "mt-7 inline-flex h-13 items-center justify-center gap-2 rounded-full text-base font-semibold transition-transform hover:-translate-y-0.5",
+                          featured ? "bg-[var(--lp-accent)] text-white" : "bg-[var(--lp-ink)] text-white",
+                        )}
+                      >
+                        Empezar con {p.name} <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                      </Link>
+                    )}
                     <div className={cn("mt-8 rounded-2xl p-4", featured ? "bg-white/10" : "bg-[var(--lp-paper)]")}>
                       <p className={cn("text-xs font-semibold uppercase tracking-[0.14em]", featured ? "text-white/70" : "text-[var(--lp-muted)]")}>Cómo vendés</p>
                       <ul className="mt-3 space-y-2.5 text-[15px]">
@@ -430,7 +437,7 @@ export default function Landing() {
               <Link href="/registro" className="group mt-10 inline-flex h-14 items-center gap-2 rounded-full bg-[var(--lp-accent)] px-8 text-lg font-semibold text-white transition-transform hover:-translate-y-0.5">
                 Crear mi tienda <ArrowRight className="h-5 w-5 transition-transform group-hover:translate-x-1" aria-hidden="true" />
               </Link>
-              <p className="mt-4 text-sm text-white/50">Desde {formatArs(Math.min(...plans.map((p) => p.price)))} por mes</p>
+              <p className="mt-4 text-sm text-white/50">Desde {formatArs(Math.min(...selfServePlans.map((p) => p.price!)))} por mes</p>
             </div>
           </div>
         </section>

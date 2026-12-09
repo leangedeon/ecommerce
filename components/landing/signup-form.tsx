@@ -134,7 +134,7 @@ export function SignupForm({ plans, initialPlan, hostSuffix }: { plans: PlanOpt[
 
       <fieldset>
         <legend className="text-sm font-semibold uppercase tracking-[0.14em] text-[var(--lp-muted)]">3 · Tu plan</legend>
-        <div className="mt-4 grid gap-3 sm:grid-cols-3">
+        <div className={cn("mt-4 grid gap-3", plans.length >= 3 ? "sm:grid-cols-3" : "sm:grid-cols-2")}>
           {plans.map((p) => (
             <label key={p.id} className={cn("relative flex cursor-pointer flex-col rounded-2xl p-4 ring-1 transition-all", plan === p.id ? "bg-[var(--lp-ink)] text-white ring-[var(--lp-ink)]" : "bg-white ring-[var(--lp-line)] hover:ring-[var(--lp-ink)]")}>
               <input type="radio" name="planChoice" value={p.id} checked={plan === p.id} onChange={() => setPlan(p.id)} className="sr-only" />

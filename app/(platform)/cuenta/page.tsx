@@ -55,6 +55,8 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
   const pendingPlan = planById(row.billing?.pendingPlan ?? "")
   const live = !blocked && row.status !== "suspended"
   const firstName = session.name.split(" ")[0] || "Hola"
+  // Los planes que se ofrecen, más el actual si ya no está en la oferta.
+  const offered = plans.filter((p) => p.public || p.id === row.plan)
 
   return (
     <Shell>
@@ -136,7 +138,7 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
           <h2 className="text-2xl font-bold tracking-tight">Tu plan</h2>
           <p className="mt-4 flex items-baseline gap-2">
             <span className="text-4xl font-extrabold tracking-[-0.03em]">{plan?.name ?? "—"}</span>
-            {plan && <span className="text-[var(--lp-muted)]">{formatArs(plan.price)}/mes</span>}
+            {plan && <span className="text-[var(--lp-muted)]">{plan.price === null ? "Precio acordado" : `${formatArs(plan.price)}/mes`}</span>}
           </p>
           <dl className="mt-6 space-y-3 text-[15px]">
             <div className="flex justify-between gap-4 border-b border-[var(--lp-line)] pb-3">
@@ -172,16 +174,25 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
         <section className="mt-14">
           <h2 className="text-2xl font-bold tracking-tight">Cambiar de plan</h2>
           <p className="mt-1 text-[var(--lp-muted)]">Autorizás el nuevo débito en Mercado Pago y el cambio se aplica al instante. El débito anterior se cancela solo.</p>
-          <div className="mt-6 grid gap-4 md:grid-cols-3">
-            {plans.map((p) => {
+          <div className={cn("mt-6 grid gap-4", offered.length > 3 ? "md:grid-cols-2 lg:grid-cols-4" : "md:grid-cols-3")}>
+            {offered.map((p) => {
               const current = p.id === row.plan
               return (
                 <div key={p.id} className={cn("flex flex-col rounded-3xl p-6", current ? "bg-[var(--lp-paper-2)] ring-2 ring-[var(--lp-ink)]" : "bg-white ring-1 ring-[var(--lp-line)]")}>
                   <p className="font-semibold">{p.name}</p>
-                  <p className="mt-1 text-2xl font-extrabold tabular-nums tracking-tight">{formatArs(p.price)}<span className="text-sm font-normal text-[var(--lp-muted)]">/mes</span></p>
+                  <p className="mt-1 text-2xl font-extrabold tabular-nums tracking-tight">{p.price === null ? "A consultar" : <>{formatArs(p.price)}<span className="text-sm font-normal text-[var(--lp-muted)]">/mes</span></>}</p>
                   <p className="mt-2 flex-1 text-[15px] text-[var(--lp-muted)]">{p.tagline}</p>
                   {current ? (
                     <p className="mt-5 flex h-12 items-center justify-center rounded-full bg-white font-semibold text-[var(--lp-muted)]">Tu plan actual</p>
+                  ) : p.price === null ? (
+                    <a
+                      href={platform.whatsapp ? `https://wa.me/${platform.whatsapp}?text=${encodeURIComponent(`Hola! Quiero pasar la tienda ${row.name} (${row.slug}) al plan ${p.name}`)}` : undefined}
+                      target="_blank"
+                      rel="noopener"
+                      className="mt-5 flex h-12 items-center justify-center rounded-full bg-[var(--lp-wa)] font-semibold text-[#0b3d1f]"
+                    >
+                      Hablemos por WhatsApp
+                    </a>
                   ) : (
                     <PayButton plan={p.id} label={p.price > (plan?.price ?? 0) ? `Pasar a ${p.name}` : `Cambiar a ${p.name}`} variant={p.price > (plan?.price ?? 0) ? "dark" : "light"} className="mt-5" />
                   )}

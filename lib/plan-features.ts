@@ -1,4 +1,4 @@
-import { planAllowsSales, plans, type Plan } from "@/lib/plans"
+import { planAllowsSales, plans, publicPlans, selfServePlans, type Plan } from "@/lib/plans"
 
 /**
  * Qué incluye cada plan, en lenguaje de venta. Sale de los módulos y las reglas
@@ -19,8 +19,8 @@ export const featureRows: { group: string; rows: FeatureRow[] }[] = [
   {
     group: "Tu tienda",
     rows: [
-      { label: "Productos", value: (p) => p.limits.products.replace(/^Hasta /, "") },
-      { label: "Usuarios del panel", value: (p) => p.limits.admins.replace(/ usuarios? administrador(es)?/, "").replace("Usuarios ilimitados", "Ilimitados") },
+      { label: "Productos", value: (p) => p.limits.products.replace(/^Hasta /, "").replace("Productos ilimitados", "Ilimitados") },
+      { label: "Usuarios del panel", value: (p) => p.limits.admins.replace(/ usuarios? administrador(es)?/, "").replace("Usuarios administradores ilimitados", "Ilimitados") },
       { label: "Dirección propia o tu dominio", value: () => true },
       { label: "Panel para cargar desde el celular", value: () => true },
     ],
@@ -64,9 +64,12 @@ export function highlights(p: Plan): string[] {
   const base = [p.limits.products, p.limits.admins, "SEO automático y Google Shopping"]
   if (p.id === "esencial") return [...base, "Tu logo y tu color de marca", "Cuentas de clientes"]
   if (p.id === "profesional") return [...base, "Paleta y tipografía de tu marca", "Portada con foto", "Buscador, marcas y blog", "Clientes y favoritos"]
+  if (p.id === "enterprise") return [...base, "Todo lo del Premium", "Precio según tu volumen"]
   return [...base, "Diseño completo con efectos", "Comparador y simulador de cuotas", "Todo lo del Profesional"]
 }
 
 export const formatArs = (n: number) => new Intl.NumberFormat("es-AR", { style: "currency", currency: "ARS", maximumFractionDigits: 0 }).format(n)
-export const featuredPlan = "profesional"
-export { plans }
+/** Precio para mostrar: los planes sin precio fijo dicen "A consultar". */
+export const priceLabel = (p: Plan) => (p.price === null ? "A consultar" : formatArs(p.price))
+export const featuredPlan = "premium"
+export { plans, publicPlans, selfServePlans }

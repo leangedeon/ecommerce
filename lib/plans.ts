@@ -5,12 +5,15 @@ import type { Branding, Content, HeroStyle, HomeSectionId, SalesMode, StoreModul
  * plan") y para la propuesta comercial. Los precios son mensuales, en pesos.
  * Los límites (productos, usuarios) hoy son informativos: no se bloquean.
  */
-export type PlanId = "esencial" | "profesional" | "premium"
+export type PlanId = "esencial" | "profesional" | "premium" | "enterprise"
 
 export type Plan = {
   id: PlanId
   name: string
-  price: number
+  /** Precio mensual en pesos. null = a consultar: no se contrata online, se acuerda por WhatsApp. */
+  price: number | null
+  /** Si se ofrece en la web, el registro y el cambio de plan. Un plan oculto sigue vigente para las tiendas que ya lo tienen. */
+  public: boolean
   tagline: string
   look: string
   /** Modo de venta más completo del plan. Cada uno incluye a los anteriores: catalog < cart < mercadopago. */
@@ -55,6 +58,8 @@ export const plans: Plan[] = [
     id: "esencial",
     name: "Esencial",
     price: 89_900,
+    // Fuera de la oferta por ahora: lo conservan las tiendas que ya lo tienen.
+    public: false,
     tagline: "Tu catálogo online con WhatsApp y pedidos, listo hoy mismo.",
     look: "Plantilla clara y prolija: tu logo y un color de marca, tipografía del sistema.",
     sales: "cart",
@@ -69,10 +74,11 @@ export const plans: Plan[] = [
     id: "profesional",
     name: "Profesional",
     price: 179_000,
+    public: true,
     tagline: "Una tienda con tu identidad, que cobra online.",
     look: "Tu paleta completa, tipografía de marca, portada con foto y secciones a elección.",
     sales: "mercadopago",
-    limits: { products: "Hasta 1.000 productos", admins: "3 usuarios administradores" },
+    limits: { products: "Hasta 1.000 productos", admins: "1 usuario administrador" },
     modules: { ...base, search: true, brands: true, guides: true, accounts: true, favorites: true },
     design: { palette: "full", fonts: true, shape: true, heroStyles: ["split"], heroImage: true, stats: false, sections: null, effects: false, poster: false },
   },
@@ -80,14 +86,36 @@ export const plans: Plan[] = [
     id: "premium",
     name: "Premium",
     price: 275_000,
+    public: true,
     tagline: "El diseño más completo y herramientas para vender más.",
     look: "Identidad visual a medida, pensada para tu rubro (como la versión actual de Reyma).",
     sales: "mercadopago",
-    limits: { products: "Productos ilimitados", admins: "Usuarios ilimitados" },
+    limits: { products: "Hasta 5.000 productos", admins: "1 usuario administrador" },
+    modules: { ...base, search: true, brands: true, guides: true, accounts: true, favorites: true, compare: true, finance: true },
+    design: fullDesign,
+  },
+  {
+    id: "enterprise",
+    name: "Enterprise",
+    price: null,
+    public: true,
+    tagline: "Para catálogos grandes y equipos: la tienda Premium, sin límites de capacidad.",
+    look: "Identidad visual a medida, pensada para tu rubro.",
+    sales: "mercadopago",
+    limits: { products: "Productos ilimitados", admins: "Usuarios administradores ilimitados" },
     modules: { ...base, search: true, brands: true, guides: true, accounts: true, favorites: true, compare: true, finance: true },
     design: fullDesign,
   },
 ]
+
+/** Planes que se ofrecen, en el orden en que se muestran. */
+export const publicPlans = plans.filter((p) => p.public)
+
+/** Planes que se contratan online con débito automático. */
+export const selfServePlans = publicPlans.filter((p) => p.price !== null)
+
+/** Si un plan se puede pagar online. Un plan oculto se puede seguir pagando si es el que ya tiene la tienda. */
+export const canPayOnline = (plan: Plan, currentPlan?: string | null) => plan.price !== null && (plan.public || plan.id === currentPlan)
 
 export const planById = (id: string) => plans.find((p) => p.id === id)
 
@@ -104,13 +132,13 @@ export const effectiveSales = (planId: string | null | undefined, saved: SalesMo
   planAllowsSales(planId, saved) ? saved : planById(planId ?? "")!.sales
 
 /** Plan más barato que incluye un modo de venta: para los carteles "Desde el plan…". */
-export const planForSales = (mode: SalesMode) => plans.find((p) => planAllowsSales(p.id, mode))?.name ?? "Premium"
+export const planForSales = (mode: SalesMode) => publicPlans.find((p) => planAllowsSales(p.id, mode))?.name ?? "Premium"
 
 /** Reglas de diseño del plan. Sin plan asignado no hay restricciones. */
 export const designFor = (planId: string | null | undefined): PlanDesign => planById(planId ?? "")?.design ?? fullDesign
 
 /** Plan más barato que habilita algo: para los carteles "Disponible en…" del panel. */
-export const planThatUnlocks = (test: (d: PlanDesign) => boolean) => plans.find((p) => test(p.design))?.name ?? "Premium"
+export const planThatUnlocks = (test: (d: PlanDesign) => boolean) => publicPlans.find((p) => test(p.design))?.name ?? "Premium"
 
 /** Plantilla clara fija del plan Esencial: solo cambia el color de marca. */
 const basicColors = { dark: "#ffffff", paper: "#f6f6f7", surface: "#ffffff", text: "#18181b" }

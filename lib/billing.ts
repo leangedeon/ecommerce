@@ -126,6 +126,7 @@ function payerFor(email: string) {
 export async function startSubscription(storeId: string, planId: PlanId, payerEmail: string) {
   const plan = planById(planId)
   if (!plan) throw new Error("Plan inválido")
+  if (plan.price === null) throw new Error("El plan no tiene precio fijo: no se cobra con débito automático")
   const row = await loadRow(storeId)
 
   const pre = await mp<{ id: string; init_point: string }>("/preapproval", {

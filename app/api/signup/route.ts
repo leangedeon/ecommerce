@@ -3,7 +3,7 @@ import { isPlatformHost } from "@/lib/hosts"
 import { db, T } from "@/lib/db"
 import { createUser, toSession } from "@/lib/users"
 import { passwordProblem } from "@/lib/password"
-import { planById } from "@/lib/plans"
+import { canPayOnline, planById } from "@/lib/plans"
 import { defaultContact, defaultContent } from "@/lib/defaults"
 import { cleanSlug, slugProblem } from "@/lib/signup"
 import { ownedStoreByEmail } from "@/lib/owners"
@@ -34,7 +34,7 @@ export async function POST(req: Request) {
   if (!storeName) return fail("Contanos cómo se llama tu tienda.")
   if (!name) return fail("Completá tu nombre.")
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return fail("Revisá el email.")
-  if (!plan) return fail("Elegí un plan.")
+  if (!plan || !canPayOnline(plan)) return fail("Elegí un plan.")
   if (b?.terms !== true && b?.terms !== "on") return fail("Tenés que aceptar los términos.")
   const pw = passwordProblem(password)
   if (pw) return fail(pw)
