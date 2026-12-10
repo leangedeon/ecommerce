@@ -1,6 +1,6 @@
 import type { Branding, CheckoutSettings, Contact, Content, MailSettings, Seo, Store, StoreModules, StoreRow } from "@/lib/types"
 import { storeUrl } from "@/lib/hosts"
-import { applyPlanBranding, applyPlanContent, designFor, effectiveSales, fullDesign } from "@/lib/plans"
+import { applyPlanBranding, applyPlanContent, designFor, effectiveSales, fullDesign, planAllowsPush } from "@/lib/plans"
 import { isBillingBlocked } from "@/lib/billing-rules"
 
 /**
@@ -164,6 +164,7 @@ export function normalizeStore(row: StoreRow, { asSaved = false } = {}): Store {
     mapSize: design.map,
     checkout: merge(defaultCheckout, row.checkout ?? {}),
     mpReady: !!row.payments?.mpAccessTokenEnc,
+    push: planAllowsPush(row.plan) && !!process.env.NEXT_PUBLIC_ONESIGNAL_APP_ID,
     modules: merge(defaultModules, row.modules),
     branding: applyPlanBranding(merge(defaultBranding, row.branding), design),
     contact: merge(defaultContact, row.contact),

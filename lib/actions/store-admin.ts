@@ -10,7 +10,8 @@ import type { CheckoutSettings, Faq, OrderStatus, ProductImage, ProductVideo, Sa
 import { encrypt } from "@/lib/crypto"
 import { mpAccount } from "@/lib/mercadopago"
 import { changeOrderStatus } from "@/lib/orders"
-import { planAllowsSales, planForSales } from "@/lib/plans"
+import { planAllowsPush, planAllowsSales, planForPush, planForSales } from "@/lib/plans"
+import { sendStorePush } from "@/lib/push"
 
 /**
  * Acciones del panel de la tienda. Cada una valida que quien llama sea staff
@@ -414,4 +415,29 @@ export async function saveOwnStoreBasics(input: { name: string; salesMode: strin
     if (error) throw error
     invalidateStore(store.id, { settings: true })
   })
+}
+
+/* ------------------------- Notificaciones push ------------------------- */
+
+/** Envía una notificación a los visitantes suscriptos de la tienda. No toca la caché. */
+export async function sendPushNotification(input: { title: string; message: string; url: string }): Promise<ActionResult<{ id: string }>> {
+  try {
+    const { store } = await guard()
+    if (!planAllowsPush(store.plan)) throw new Error(`Las notificaciones push están disponibles desde el plan ${planForPush()}.`)
+    const title = s(input.title, 65)
+    const message = s(input.message, 240)
+    if (!title || !message) throw new Error("Completá el título y el mensaje.")
+    // El enlace tiene que ser de la propia tienda: una ruta (/productos) o la URL completa.
+    let url = store.url
+    const raw = s(input.url, 500)
+    if (raw) {
+      const target = new URL(raw, store.url)
+      if (target.origin !== new URL(store.url).origin) throw new Error("El enlace tiene que ser de tu tienda.")
+      url = target.toString()
+    }
+    const data = await sendStorePush(store.id, { title, message, url })
+    return { ok: true, data }
+  } catch (e) {
+    return { ok: false, error: (e as Error).message ?? "Error inesperado" }
+  }
 }

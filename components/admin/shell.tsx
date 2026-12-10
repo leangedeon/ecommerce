@@ -4,12 +4,12 @@ import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { useEffect, useState } from "react"
 import {
-  BarChart3, BookOpen, CreditCard, ExternalLink, FolderTree, HelpCircle, LayoutDashboard, LogOut, Menu, MessageSquare, Package, Palette, Settings, ShoppingBag, Store, Tags, Users, X,
+  BarChart3, Bell, BookOpen, CreditCard, ExternalLink, FolderTree, HelpCircle, LayoutDashboard, LogOut, Menu, MessageSquare, Package, Palette, Settings, ShoppingBag, Store, Tags, Users, X,
   type LucideIcon,
 } from "lucide-react"
 import { cn } from "@/lib/utils"
 
-const icons: Record<string, LucideIcon> = { BarChart3, BookOpen, CreditCard, FolderTree, HelpCircle, LayoutDashboard, MessageSquare, Package, Palette, Settings, ShoppingBag, Store, Tags, Users }
+const icons: Record<string, LucideIcon> = { BarChart3, Bell, BookOpen, CreditCard, FolderTree, HelpCircle, LayoutDashboard, MessageSquare, Package, Palette, Settings, ShoppingBag, Store, Tags, Users }
 
 export type ShellNavItem = { href: string; label: string; icon: string; badge?: number; mobile?: boolean }
 

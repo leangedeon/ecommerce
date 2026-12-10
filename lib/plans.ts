@@ -21,6 +21,8 @@ export type Plan = {
   limits: { products: string; admins: string }
   modules: StoreModules
   design: PlanDesign
+  /** Notificaciones push (OneSignal) a los visitantes que se suscriben desde la home. */
+  push: boolean
 }
 
 /**
@@ -71,6 +73,7 @@ export const plans: Plan[] = [
       palette: "primary", fonts: false, shape: false, heroStyles: ["simple"], heroImage: false, stats: false,
       sections: ["categories", "featured", "pillars", "faq", "cta"], effects: false, poster: false, map: "compact",
     },
+    push: false,
   },
   {
     id: "profesional",
@@ -83,6 +86,7 @@ export const plans: Plan[] = [
     limits: { products: "Hasta 1.000 productos", admins: "1 usuario administrador" },
     modules: { ...base, search: true, brands: true, guides: true, accounts: true, favorites: true },
     design: { palette: "full", fonts: true, shape: true, heroStyles: ["split"], heroImage: true, stats: false, sections: null, effects: false, poster: false, map: "compact" },
+    push: false,
   },
   {
     id: "premium",
@@ -95,6 +99,7 @@ export const plans: Plan[] = [
     limits: { products: "Hasta 5.000 productos", admins: "1 usuario administrador" },
     modules: { ...base, search: true, brands: true, guides: true, accounts: true, favorites: true, compare: true, finance: true },
     design: fullDesign,
+    push: true,
   },
   {
     id: "enterprise",
@@ -107,6 +112,7 @@ export const plans: Plan[] = [
     limits: { products: "Productos ilimitados", admins: "Usuarios administradores ilimitados" },
     modules: { ...base, search: true, brands: true, guides: true, accounts: true, favorites: true, compare: true, finance: true },
     design: fullDesign,
+    push: true,
   },
 ]
 
@@ -135,6 +141,12 @@ export const effectiveSales = (planId: string | null | undefined, saved: SalesMo
 
 /** Plan más barato que incluye un modo de venta: para los carteles "Desde el plan…". */
 export const planForSales = (mode: SalesMode) => publicPlans.find((p) => planAllowsSales(p.id, mode))?.name ?? "Premium"
+
+/** Si el plan incluye notificaciones push. Sin plan asignado no hay restricciones. */
+export const planAllowsPush = (planId: string | null | undefined) => planById(planId ?? "")?.push ?? true
+
+/** Plan más barato con notificaciones push: para el cartel "Disponible en…" del panel. */
+export const planForPush = () => publicPlans.find((p) => p.push)?.name ?? "Premium"
 
 /** Reglas de diseño del plan. Sin plan asignado no hay restricciones. */
 export const designFor = (planId: string | null | undefined): PlanDesign => planById(planId ?? "")?.design ?? fullDesign

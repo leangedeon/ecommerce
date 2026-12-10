@@ -28,6 +28,7 @@ export default async function PanelLayout({ children, params }: { children: Reac
     ...(m.accounts ? [{ href: "/admin/clientes", label: "Clientes", icon: "Users" }] : []),
     ...(m.faq ? [{ href: "/admin/preguntas", label: "Preguntas frecuentes", icon: "HelpCircle" }] : []),
     ...(m.guides ? [{ href: "/admin/guias", label: "Guías", icon: "BookOpen" }] : []),
+    ...(store.push ? [{ href: "/admin/notificaciones", label: "Notificaciones", icon: "Bell" }] : []),
     { href: "/admin/cuenta", label: "Mi cuenta", icon: "Settings" },
   ]
   return (

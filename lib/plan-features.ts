@@ -36,6 +36,7 @@ export const featureRows: { group: string; rows: FeatureRow[] }[] = [
       { label: "Buscador instantáneo", value: (p) => p.modules.search },
       { label: "Comparador de productos", value: (p) => p.modules.compare },
       { label: "Simulador de cuotas", value: (p) => p.modules.finance },
+      { label: "Notificaciones push", value: (p) => p.push },
     ],
   },
   {
@@ -65,7 +66,7 @@ export function highlights(p: Plan): string[] {
   if (p.id === "esencial") return [...base, "Tu logo y tu color de marca", "Cuentas de clientes"]
   if (p.id === "profesional") return [...base, "Paleta y tipografía de tu marca", "Portada con foto", "Buscador, marcas y blog", "Clientes y favoritos"]
   if (p.id === "enterprise") return [...base, "Todo lo del Premium", "Precio según tu volumen"]
-  return [...base, "Diseño completo con efectos", "Comparador y simulador de cuotas", "Todo lo del Profesional"]
+  return [...base, "Diseño completo con efectos", "Comparador y simulador de cuotas", "Notificaciones push", "Todo lo del Profesional"]
 }
 
 export const formatArs = (n: number) => new Intl.NumberFormat("es-AR", { style: "currency", currency: "ARS", maximumFractionDigits: 0 }).format(n)

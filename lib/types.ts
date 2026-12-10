@@ -240,6 +240,8 @@ export type Store = {
   checkout: CheckoutSettings
   /** Mercado Pago conectado (hay access token cargado). */
   mpReady: boolean
+  /** Notificaciones push: el plan las incluye y OneSignal está configurado. */
+  push: boolean
   modules: StoreModules
   branding: Branding
   contact: Contact

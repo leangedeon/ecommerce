@@ -42,6 +42,7 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  // Todo menos assets de Next, /api y archivos con extensión de /public.
-  matcher: ["/((?!_next/|api/|.*\\.(?:png|jpg|jpeg|webp|avif|gif|svg|woff2?)$).*)"],
+  // Todo menos assets de Next, /api, archivos con extensión de /public y el
+  // service worker de OneSignal (tiene que servirse en la raíz de cada dominio).
+  matcher: ["/((?!_next/|api/|OneSignalSDKWorker\\.js$|.*\\.(?:png|jpg|jpeg|webp|avif|gif|svg|woff2?)$).*)"],
 }

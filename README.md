@@ -94,3 +94,15 @@ Migración: `supabase/migrations/003_billing.sql`.
   Sin dominio propio: `-multitiendas.vercel.app` (con guion adelante) da `patitas-multitiendas.vercel.app`; cada dirección se agrega a mano en Vercel.
 - Cada dominio propio de cliente se agrega en el hosting (Vercel: Domains) y se carga en la pestaña General de la tienda.
 - `JWT_SECRET` y `ENCRYPTION_KEY` son propios de esta plataforma. Si cambia `ENCRYPTION_KEY` hay que volver a cargar las claves de Gmail.
+
+## Notificaciones push (OneSignal)
+
+Incluidas en los planes **Premium** y **Enterprise** (`push` en `lib/plans.ts`).
+
+- La home de la tienda muestra un cartel para suscribirse (`components/store/push-banner.tsx`).
+  Cada suscriptor queda con el tag `store_id`.
+- El panel tiene **Notificaciones** (`/admin/notificaciones`) para enviar a los suscriptos de esa tienda.
+- `public/OneSignalSDKWorker.js` se sirve en la raíz de cada dominio (el proxy no lo reescribe).
+
+Variables: `NEXT_PUBLIC_ONESIGNAL_APP_ID` y `ONESIGNAL_REST_API_KEY`. Sin el App ID no aparece ni el cartel ni el menú.
+

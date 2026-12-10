@@ -17,6 +17,7 @@ import { Icon } from "@/components/store/icons"
 import { PostCard } from "@/components/store/post-card"
 import { Price } from "@/components/store/price"
 import { StoreMap } from "@/components/store/store-map"
+import { PushBanner } from "@/components/store/push-banner"
 
 export default async function Home({ params }: { params: HostParams }) {
   const store = await storeFromParams(params)
@@ -168,6 +169,8 @@ export default async function Home({ params }: { params: HostParams }) {
       ) : (
         <SplitHero store={store} image={heroImage} product={heroProduct} />
       )}
+
+      {store.push && <PushBanner />}
 
       {c.homeSections.map((id) => sections[id])}
 
