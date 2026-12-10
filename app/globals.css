@@ -67,6 +67,14 @@
   }
 }
 
+/* Campana del cartel de notificaciones: un par de sacudidas y una pausa. */
+@keyframes bell {
+  0%, 30%, 100% { transform: rotate(0); }
+  5%, 15% { transform: rotate(14deg); }
+  10%, 20% { transform: rotate(-12deg); }
+  25% { transform: rotate(6deg); }
+}
+
 html {
   scroll-behavior: smooth;
   -webkit-tap-highlight-color: transparent;

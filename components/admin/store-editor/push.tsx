@@ -56,6 +56,10 @@ export function PushTab({ storeId, siteUrl, plan, initial }: { storeId: string; 
             </li>
             <li>No hace falta subir archivos: el service worker ya está publicado en cada dominio.</li>
             <li>
+              En <b>Settings → Push &amp; In-App → Web → Permission Prompt Setup</b>, editá el <b>Push Slide Prompt</b> y apagá <b>Auto-prompt</b> (o
+              quitalo). Si no, OneSignal muestra su propio aviso en inglés además del cartel de la tienda.
+            </li>
+            <li>
               En <b>Settings → Keys &amp; IDs</b> copiá el App ID y creá una API key para esta app.
             </li>
           </ol>

@@ -1,7 +1,7 @@
 "use client"
 
 import { useEffect, useState } from "react"
-import { Bell, X } from "lucide-react"
+import { BellRing, Check } from "lucide-react"
 import { useStore } from "@/components/store/store-context"
 import { buttonBase } from "@/components/store/ui"
 import { cn } from "@/lib/utils"
@@ -47,6 +47,10 @@ function loadOneSignal(appId: string): Promise<OneSignalApi> {
           serviceWorkerPath: "OneSignalSDKWorker.js",
           allowLocalhostAsSecureOrigin: true,
           notifyButton: { enable: false },
+          // El pedido lo hace nuestro cartel: sin el aviso automático de OneSignal.
+          // Solo se respeta si la app está en "Custom Code"; en "Typical Site"
+          // hay que apagar el Auto-prompt desde el panel de OneSignal.
+          promptOptions: { slidedown: { prompts: [{ type: "push", autoPrompt: false }] } },
         })
         resolve(os)
       } catch (e) {
@@ -116,44 +120,66 @@ export function PushBanner() {
     setState("hidden")
   }
 
+  const perks = ["Ofertas antes que nadie", "Avisos de ingresos y stock", "Sin spam: desactivalas cuando quieras"]
+
   return (
-    <section aria-label="Notificaciones" className="border-b border-line bg-surface">
-      <div className="mx-auto flex max-w-7xl flex-col gap-4 px-4 py-5 sm:flex-row sm:items-center md:px-6">
-        <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-signal text-signal-ink">
-          <Bell className="h-5 w-5" aria-hidden="true" />
-        </span>
-        <div className="min-w-0 flex-1" aria-live="polite">
+    <section aria-label="Notificaciones" className="bg-paper px-4 py-6 md:px-6 md:py-8">
+      <div className="relative mx-auto max-w-7xl animate-rise overflow-hidden rounded-brand bg-surface ring-1 ring-line">
+        {/* Brillo de marca de fondo */}
+        <div aria-hidden="true" className="pointer-events-none absolute -left-16 -top-20 h-56 w-56 rounded-full bg-signal/15 blur-3xl" />
+        <div className="relative flex flex-col gap-5 p-5 md:flex-row md:items-center md:gap-8 md:p-7">
+          <span className="relative grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-signal text-signal-ink shadow-lg shadow-signal/25">
+            {state === "done" ? <Check className="h-7 w-7" aria-hidden="true" /> : <BellRing className="h-7 w-7 motion-safe:animate-[bell_2.4s_ease-in-out_1s_infinite] origin-top" aria-hidden="true" />}
+            {state === "offer" && (
+              <span aria-hidden="true" className="absolute -right-1 -top-1 flex h-4 w-4">
+                <span className="absolute inline-flex h-full w-full rounded-full bg-signal-strong opacity-60 motion-safe:animate-ping" />
+                <span className="relative inline-flex h-4 w-4 rounded-full border-2 border-surface bg-signal-strong" />
+              </span>
+            )}
+          </span>
+
+          <div className="min-w-0 flex-1" aria-live="polite">
+            {state === "done" ? (
+              <>
+                <p className="font-display text-xl font-bold md:text-2xl">¡Listo! Ya estás suscripto</p>
+                <p className="mt-1 text-sm text-muted">Te vamos a avisar de las ofertas y novedades de {store.name}.</p>
+              </>
+            ) : state === "error" ? (
+              <>
+                <p className="font-display text-xl font-bold md:text-2xl">No pudimos activar las notificaciones</p>
+                <p className="mt-1 text-sm text-muted">Revisá que el navegador no las tenga bloqueadas para este sitio e intentá de nuevo.</p>
+              </>
+            ) : (
+              <>
+                <p className="font-display text-xl font-bold leading-tight md:text-2xl">Enterate primero de las ofertas de {store.name}</p>
+                <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-1.5 text-sm text-muted">
+                  {perks.map((t) => (
+                    <li key={t} className="flex items-center gap-1.5">
+                      <Check className="h-4 w-4 shrink-0 text-signal-strong" aria-hidden="true" />
+                      {t}
+                    </li>
+                  ))}
+                </ul>
+              </>
+            )}
+          </div>
+
           {state === "done" ? (
-            <>
-              <p className="font-semibold">¡Listo! Ya estás suscripto.</p>
-              <p className="text-sm text-muted">Te avisamos de ofertas y novedades de {store.name}.</p>
-            </>
-          ) : state === "error" ? (
-            <>
-              <p className="font-semibold">No pudimos activar las notificaciones.</p>
-              <p className="text-sm text-muted">Revisá los permisos del navegador e intentá de nuevo.</p>
-            </>
+            <button onClick={() => setState("hidden")} className={cn(buttonBase, "self-start border border-current/20 hover:border-current/50 md:self-auto")}>
+              Cerrar
+            </button>
           ) : (
-            <>
-              <p className="font-semibold">Enterate primero de las ofertas</p>
-              <p className="text-sm text-muted">Activá las notificaciones y te avisamos de promociones y novedades. Podés desactivarlas cuando quieras.</p>
-            </>
+            <div className="flex items-center gap-2">
+              <button onClick={subscribe} disabled={state === "asking"} className={cn(buttonBase, "flex-1 bg-signal text-signal-ink disabled:opacity-60 md:flex-none")}>
+                <BellRing className="h-4 w-4" aria-hidden="true" />
+                {state === "asking" ? "Activando…" : state === "error" ? "Reintentar" : "Quiero recibirlas"}
+              </button>
+              <button onClick={dismiss} className="h-11 shrink-0 rounded-full px-4 text-sm font-medium text-muted hover:bg-paper hover:text-text">
+                Ahora no
+              </button>
+            </div>
           )}
         </div>
-        {state === "done" ? (
-          <button onClick={() => setState("hidden")} className={cn(buttonBase, "border border-current/20 hover:border-current/50")}>
-            Cerrar
-          </button>
-        ) : (
-          <div className="flex items-center gap-2">
-            <button onClick={subscribe} disabled={state === "asking"} className={cn(buttonBase, "bg-signal text-signal-ink disabled:opacity-60")}>
-              {state === "asking" ? "Activando…" : state === "error" ? "Reintentar" : "Activar notificaciones"}
-            </button>
-            <button onClick={dismiss} aria-label="Ahora no" className="grid h-11 w-11 place-items-center rounded-full text-muted hover:bg-paper hover:text-text">
-              <X className="h-5 w-5" aria-hidden="true" />
-            </button>
-          </div>
-        )}
       </div>
     </section>
   )
