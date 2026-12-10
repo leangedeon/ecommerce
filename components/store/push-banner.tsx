@@ -1,7 +1,7 @@
 "use client"
 
 import { useEffect, useRef, useState } from "react"
-import { BellRing, Check, X } from "lucide-react"
+import { BellRing, Check, LoaderCircle, X } from "lucide-react"
 import { useStore } from "@/components/store/store-context"
 import { buttonBase } from "@/components/store/ui"
 import { cn } from "@/lib/utils"
@@ -24,10 +24,18 @@ const SDK_URL = "https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js"
 const DISMISS_KEY = "push-banner-dismissed"
 const DISMISS_DAYS = 30
 
+type PushSubscriptionState = { id?: string | null; optedIn?: boolean }
+
 type OneSignalApi = {
   init: (o: Record<string, unknown>) => Promise<void>
   Notifications: { permission: boolean; requestPermission: () => Promise<void> }
-  User: { addTag: (k: string, v: string) => void }
+  User: {
+    addTag: (k: string, v: string) => void
+    PushSubscription: PushSubscriptionState & {
+      addEventListener: (e: "change", fn: (ev: { current: PushSubscriptionState }) => void) => void
+      removeEventListener: (e: "change", fn: (ev: { current: PushSubscriptionState }) => void) => void
+    }
+  }
 }
 
 declare global {
@@ -67,6 +75,29 @@ function loadOneSignal(appId: string): Promise<OneSignalApi> {
   return ready
 }
 
+/** Cuánto se espera a que OneSignal registre la suscripción después del permiso. */
+const CONFIRM_TIMEOUT_MS = 15_000
+
+/**
+ * Resuelve cuando OneSignal confirma la suscripción (tiene id y está activa).
+ * El permiso del navegador llega antes: el alta en OneSignal sigue en segundo plano.
+ * Si tarda más de la cuenta resuelve igual: el permiso ya está y el alta termina sola.
+ */
+function subscriptionConfirmed(os: OneSignalApi): Promise<void> {
+  const sub = os.User.PushSubscription
+  if (sub.id && sub.optedIn) return Promise.resolve()
+  return new Promise((resolve) => {
+    const done = () => {
+      clearTimeout(t)
+      sub.removeEventListener("change", onChange)
+      resolve()
+    }
+    const onChange = (ev: { current: PushSubscriptionState }) => ev.current.id && ev.current.optedIn && done()
+    const t = setTimeout(done, CONFIRM_TIMEOUT_MS)
+    sub.addEventListener("change", onChange)
+  })
+}
+
 const supported = () => typeof window !== "undefined" && "Notification" in window && "serviceWorker" in navigator && "PushManager" in window
 
 function dismissedRecently() {
@@ -81,7 +112,7 @@ function dismissedRecently() {
 /** Espera antes de abrir el dialog: deja ver la portada primero (y no compite con el LCP). */
 const OPEN_DELAY_MS = 2500
 
-type State = "hidden" | "offer" | "asking" | "done" | "error"
+type State = "hidden" | "offer" | "asking" | "error"
 
 export function PushBanner() {
   const store = useStore()
@@ -130,9 +161,9 @@ export function PushBanner() {
       const os = await loadOneSignal(appId)
       await os.Notifications.requestPermission()
       if (os.Notifications.permission) {
+        await subscriptionConfirmed(os)
         os.User.addTag("store_id", store.id)
-        setState("done")
-        setTimeout(close, 2500)
+        close()
       } else if (Notification.permission === "default") {
         // Cerró el aviso del navegador sin elegir: no se insiste por un tiempo.
         dismiss()
@@ -153,10 +184,10 @@ export function PushBanner() {
       // Esc o clic en el fondo = "Ahora no".
       onCancel={(e) => {
         e.preventDefault()
-        if (state === "done") close()
-        else dismiss()
+        if (state !== "asking") dismiss()
       }}
-      onClick={(e) => e.target === e.currentTarget && (state === "done" ? close() : dismiss())}
+      onClick={(e) => e.target === e.currentTarget && state !== "asking" && dismiss()}
+      aria-busy={state === "asking"}
       className={cn(
         "m-auto w-[calc(100%-2rem)] max-w-md overflow-hidden rounded-brand bg-surface p-0 text-text shadow-2xl ring-1 ring-line",
         "backdrop:bg-ink/60",
@@ -167,12 +198,12 @@ export function PushBanner() {
     >
       <div className="relative px-6 pb-6 pt-8 text-center sm:px-8">
         <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 -top-24 mx-auto h-48 w-72 rounded-full bg-signal/20 blur-3xl" />
-        <button onClick={state === "done" ? close : dismiss} aria-label="Cerrar" className="absolute cursor-pointer right-3 top-3 grid h-10 w-10 place-items-center rounded-full text-muted hover:bg-paper hover:text-text">
+        <button onClick={dismiss} disabled={state === "asking"} aria-label="Cerrar" className="absolute cursor-pointer right-3 top-3 disabled:invisible grid h-10 w-10 place-items-center rounded-full text-muted hover:bg-paper hover:text-text">
           <X className="h-5 w-5" aria-hidden="true" />
         </button>
 
         <span className="relative mx-auto grid h-16 w-16 place-items-center rounded-2xl bg-signal text-signal-ink shadow-lg shadow-signal/30">
-          {state === "done" ? <Check className="h-8 w-8" aria-hidden="true" /> : <BellRing className="h-8 w-8 origin-top motion-safe:animate-[bell_2.4s_ease-in-out_.6s_infinite]" aria-hidden="true" />}
+          <BellRing className="h-8 w-8 origin-top motion-safe:animate-[bell_2.4s_ease-in-out_.6s_infinite]" aria-hidden="true" />
           {state === "offer" && (
             <span aria-hidden="true" className="absolute -right-1 -top-1 flex h-4 w-4">
               <span className="absolute inline-flex h-full w-full rounded-full bg-signal-strong opacity-60 motion-safe:animate-ping" />
@@ -182,12 +213,7 @@ export function PushBanner() {
         </span>
 
         <div aria-live="polite">
-          {state === "done" ? (
-            <>
-              <h2 id="push-title" className="relative mt-5 font-display text-2xl font-bold">¡Listo! Ya estás suscripto</h2>
-              <p className="mt-2 text-muted">Te vamos a avisar de las ofertas y novedades de {store.name}.</p>
-            </>
-          ) : state === "error" ? (
+          {state === "error" ? (
             <>
               <h2 id="push-title" className="relative mt-5 font-display text-2xl font-bold">No pudimos activarlas</h2>
               <p className="mt-2 text-muted">Revisá que el navegador no tenga las notificaciones bloqueadas para este sitio e intentá de nuevo.</p>
@@ -209,17 +235,19 @@ export function PushBanner() {
           )}
         </div>
 
-        {state !== "done" && (
-          <div className="mt-7 flex flex-col gap-2">
-            <button data-primary onClick={subscribe} disabled={state === "asking"} className={cn(buttonBase, "w-full cursor-pointer bg-signal text-signal-ink disabled:cursor-wait disabled:opacity-60")}>
+        <div className="mt-7 flex flex-col gap-2">
+          <button data-primary onClick={subscribe} disabled={state === "asking"} className={cn(buttonBase, "w-full cursor-pointer bg-signal text-signal-ink disabled:cursor-wait disabled:opacity-80")}>
+            {state === "asking" ? (
+              <LoaderCircle className="h-4 w-4 animate-spin" aria-hidden="true" />
+            ) : (
               <BellRing className="h-4 w-4" aria-hidden="true" />
-              {state === "asking" ? "Activando…" : state === "error" ? "Reintentar" : "Quiero recibirlas"}
-            </button>
-            <button onClick={dismiss} className="h-11 w-full cursor-pointer rounded-full text-sm font-medium text-muted hover:bg-paper hover:text-text">
-              Ahora no
-            </button>
-          </div>
-        )}
+            )}
+            {state === "asking" ? "Activando notificaciones…" : state === "error" ? "Reintentar" : "Quiero recibirlas"}
+          </button>
+          <button onClick={dismiss} disabled={state === "asking"} className="h-11 w-full cursor-pointer rounded-full text-sm font-medium text-muted hover:bg-paper hover:text-text disabled:pointer-events-none disabled:opacity-40">
+            Ahora no
+          </button>
+        </div>
       </div>
     </dialog>
   )
