@@ -67,6 +67,11 @@
   }
 }
 
+/* Entrada del dialog de notificaciones. */
+@keyframes push-in {
+  from { opacity: 0; transform: translateY(24px) scale(0.97); }
+}
+
 /* Campana del cartel de notificaciones: un par de sacudidas y una pausa. */
 @keyframes bell {
   0%, 30%, 100% { transform: rotate(0); }
