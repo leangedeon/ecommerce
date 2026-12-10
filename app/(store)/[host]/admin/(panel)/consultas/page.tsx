@@ -3,7 +3,7 @@ import { storeFromParams, type HostParams } from "@/lib/page"
 import { adminInquiries } from "@/lib/admin-data"
 import { formatDate, cn } from "@/lib/utils"
 import { Badge, EmptyState, PageHeader } from "@/components/admin/ui"
-import { inquiryStatus } from "@/components/admin/inquiry-tools"
+import { inquiryStatusOf } from "@/lib/inquiry-status"
 
 const tabs = [["all", "Todas"], ["new", "Nuevas"], ["in_progress", "En proceso"], ["answered", "Respondidas"], ["closed", "Cerradas"]] as const
 
@@ -36,7 +36,7 @@ export default async function InquiriesAdmin({ params, searchParams }: { params:
                 </div>
                 <div className="flex shrink-0 flex-col items-end gap-1.5">
                   <span className="text-xs text-zinc-400">{formatDate(q.created_at, { day: "numeric", month: "short" })}</span>
-                  <Badge tone={inquiryStatus[q.status].tone}>{inquiryStatus[q.status].label}</Badge>
+                  <Badge tone={inquiryStatusOf(q.status).tone}>{inquiryStatusOf(q.status).label}</Badge>
                 </div>
               </Link>
             </li>

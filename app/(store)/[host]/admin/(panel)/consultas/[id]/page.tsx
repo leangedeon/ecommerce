@@ -5,7 +5,8 @@ import { storeFromParams } from "@/lib/page"
 import { adminInquiry, adminProduct } from "@/lib/admin-data"
 import { formatDate, whatsappLink } from "@/lib/utils"
 import { Badge, Card, PageHeader } from "@/components/admin/ui"
-import { InquiryTools, inquiryStatus } from "@/components/admin/inquiry-tools"
+import { InquiryTools } from "@/components/admin/inquiry-tools"
+import { inquiryStatusOf } from "@/lib/inquiry-status"
 import { WhatsappIcon } from "@/components/store/ui"
 
 export default async function InquiryDetail({ params }: { params: Promise<{ host: string; id: string }> }) {
@@ -20,7 +21,7 @@ export default async function InquiryDetail({ params }: { params: Promise<{ host
 
   return (
     <>
-      <PageHeader title={q.name} lead={formatDate(q.created_at, { day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit" })} back={{ href: "/admin/consultas", label: "Consultas" }} actions={<Badge tone={inquiryStatus[q.status].tone}>{inquiryStatus[q.status].label}</Badge>} />
+      <PageHeader title={q.name} lead={formatDate(q.created_at, { day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit" })} back={{ href: "/admin/consultas", label: "Consultas" }} actions={<Badge tone={inquiryStatusOf(q.status).tone}>{inquiryStatusOf(q.status).label}</Badge>} />
       <div className="grid gap-6 lg:grid-cols-[1fr_340px]">
         <div className="space-y-6">
           <Card title={q.subject || "Consulta"}>

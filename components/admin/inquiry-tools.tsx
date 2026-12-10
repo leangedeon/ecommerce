@@ -4,14 +4,7 @@ import { useRouter } from "next/navigation"
 import { useState, useTransition } from "react"
 import { updateInquiry } from "@/lib/actions/store-admin"
 import { Button, Select, Textarea } from "@/components/admin/ui"
-
-export const inquiryStatus: Record<string, { label: string; tone: "red" | "amber" | "green" | "zinc" }> = {
-  new: { label: "Nueva", tone: "red" },
-  in_progress: { label: "En proceso", tone: "amber" },
-  answered: { label: "Respondida", tone: "green" },
-  closed: { label: "Cerrada", tone: "zinc" },
-  spam: { label: "Spam", tone: "zinc" },
-}
+import { inquiryStatus } from "@/lib/inquiry-status"
 
 export function InquiryTools({ id, status, notes }: { id: string; status: string; notes: string }) {
   const router = useRouter()
