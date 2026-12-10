@@ -231,3 +231,25 @@ export async function syncBillingNow(id: string) {
     await syncStoreBilling(id)
   })
 }
+
+/**
+ * App de OneSignal de la tienda (una por dominio). La API key se guarda cifrada
+ * y solo se reemplaza si se escribe una nueva. App ID vacío = usar la del .env.
+ */
+export async function saveStorePush(id: string, input: { appId: string; apiKey: string }) {
+  return run(async () => {
+    const appId = input.appId.trim().toLowerCase()
+    const apiKey = input.apiKey.trim()
+    if (appId && !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(appId)) throw new Error("El App ID tiene el formato 00000000-0000-0000-0000-000000000000.")
+    if (apiKey && !/^[\w-]{20,}$/.test(apiKey)) throw new Error("La API key no parece válida. Copiala completa desde OneSignal.")
+    const { data: cur, error: e1 } = await db().from(T.stores).select("push").eq("id", id).single()
+    if (e1) throw e1.code === "42703" ? new Error("Falta correr la migración supabase/migrations/004_push.sql en Supabase.") : e1
+    const prev = (cur.push ?? {}) as { appId?: string; apiKeyEnc?: string }
+    // Si cambia la app, la key anterior ya no sirve.
+    const keepKey = !apiKey && prev.appId === appId ? prev.apiKeyEnc : undefined
+    const push = appId ? { appId, ...(apiKey ? { apiKeyEnc: encrypt(apiKey) } : keepKey ? { apiKeyEnc: keepKey } : {}) } : {}
+    const { error } = await db().from(T.stores).update({ push, updated_at: new Date().toISOString() }).eq("id", id)
+    if (error) throw error
+    invalidateStore(id, { settings: true })
+  })
+}

@@ -190,6 +190,8 @@ export type MailSettings = {
   notifyTo: string
 }
 
+export type PushSettings = { appId: string; apiKeyEnc: string }
+
 export type StoreRow = {
   id: string
   slug: string
@@ -207,6 +209,8 @@ export type StoreRow = {
   seo: Partial<Seo>
   content: Partial<Content>
   mail: Partial<MailSettings>
+  /** App de OneSignal de la tienda. La API key va cifrada y nunca sale del servidor. */
+  push?: Partial<PushSettings>
   plan: string
   notes: string
   billing_status?: BillingStatus
@@ -240,8 +244,10 @@ export type Store = {
   checkout: CheckoutSettings
   /** Mercado Pago conectado (hay access token cargado). */
   mpReady: boolean
-  /** Notificaciones push: el plan las incluye y OneSignal está configurado. */
+  /** Notificaciones push: el plan las incluye y la tienda tiene una app de OneSignal. */
   push: boolean
+  /** App ID de OneSignal de la tienda (público: lo usa el navegador para suscribirse). */
+  pushAppId: string
   modules: StoreModules
   branding: Branding
   contact: Contact

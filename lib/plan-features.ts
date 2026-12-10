@@ -65,7 +65,7 @@ export function highlights(p: Plan): string[] {
   const base = [p.limits.products, p.limits.admins, "SEO automático y Google Shopping"]
   if (p.id === "esencial") return [...base, "Tu logo y tu color de marca", "Cuentas de clientes"]
   if (p.id === "profesional") return [...base, "Paleta y tipografía de tu marca", "Portada con foto", "Buscador, marcas y blog", "Clientes y favoritos"]
-  if (p.id === "enterprise") return [...base, "Todo lo del Premium", "Precio según tu volumen"]
+  if (p.id === "enterprise") return [...base, "Todo lo del Premium", "Notificaciones push", "Precio según tu volumen"]
   return [...base, "Diseño completo con efectos", "Comparador y simulador de cuotas", "Notificaciones push", "Todo lo del Profesional"]
 }
 

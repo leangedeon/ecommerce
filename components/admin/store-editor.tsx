@@ -10,6 +10,7 @@ import { ContactTab } from "@/components/admin/store-editor/contact"
 import { ContentTab } from "@/components/admin/store-editor/content"
 import { SeoTab } from "@/components/admin/store-editor/seo"
 import { MailTab } from "@/components/admin/store-editor/mail"
+import { PushTab } from "@/components/admin/store-editor/push"
 import { ModulesTab, moduleList } from "@/components/admin/store-editor/modules"
 import { UsersTab, type StaffRow } from "@/components/admin/store-editor/users"
 import { GeneralTab, type General } from "@/components/admin/store-editor/general"
@@ -23,6 +24,7 @@ const tabs = [
   { id: "contenido", label: "Contenido" },
   { id: "seo", label: "SEO y medición" },
   { id: "email", label: "Email" },
+  { id: "notificaciones", label: "Notificaciones" },
   { id: "modulos", label: "Módulos y venta" },
   { id: "usuarios", label: "Usuarios" },
 ] as const
@@ -36,6 +38,7 @@ export function StoreEditor({
   store,
   general: g0,
   mail,
+  push,
   staff,
   hostSuffix,
   initialTab,
@@ -43,6 +46,7 @@ export function StoreEditor({
   store: Store
   general: General
   mail: { gmailUser: string; fromName: string; notifyTo: string; hasPassword: boolean }
+  push: { appId: string; hasKey: boolean; envFallback: boolean }
   staff: StaffRow[]
   hostSuffix: string
   initialTab?: string
@@ -92,7 +96,7 @@ export function StoreEditor({
       router.refresh()
     })
 
-  const selfSaving = tab === "email" || tab === "usuarios"
+  const selfSaving = tab === "email" || tab === "notificaciones" || tab === "usuarios"
 
   return (
     <div>
@@ -153,6 +157,7 @@ export function StoreEditor({
         {tab === "contenido" && <ContentTab value={content} onChange={touch(setContent, "contenido")} storeId={store.id} plan={general.plan} />}
         {tab === "seo" && <SeoTab value={seo} onChange={touch(setSeo, "seo")} storeId={store.id} store={store} />}
         {tab === "email" && <MailTab storeId={store.id} initial={mail} />}
+        {tab === "notificaciones" && <PushTab storeId={store.id} siteUrl={store.url} plan={general.plan} initial={push} />}
         {tab === "modulos" && <ModulesTab plan={general.plan} modules={modules} onModules={touch(setModules, "modulos")} salesMode={salesMode} onSalesMode={touch(setSalesMode, "modulos")} />}
         {tab === "usuarios" && <UsersTab storeId={store.id} staff={staff} />}
         {!selfSaving && <SaveBar saving={saving} message={msg.ok} error={msg.error} />}

@@ -10,8 +10,9 @@ import { cn } from "@/lib/utils"
  * Cartel de la home para suscribirse a las notificaciones push (OneSignal).
  * Solo en los planes que las incluyen (store.push).
  *
- * Todos los suscriptores de la plataforma están en la misma app de OneSignal:
- * cada uno lleva el tag store_id, y el panel le envía solo a los de su tienda.
+ * Cada tienda usa su propia app de OneSignal (store.pushAppId: una por dominio).
+ * Igual se etiqueta cada suscriptor con store_id, por si la tienda usa la app
+ * de respaldo compartida del .env: el panel le envía solo a los de su tienda.
  *
  * El SDK se carga recién cuando el cartel se va a mostrar (no pesa en el resto
  * de las visitas), y antes del clic: el pedido de permiso tiene que salir
@@ -74,7 +75,7 @@ function dismissedRecently() {
 
 export function PushBanner() {
   const store = useStore()
-  const appId = process.env.NEXT_PUBLIC_ONESIGNAL_APP_ID ?? ""
+  const appId = store.pushAppId
   const [state, setState] = useState<"hidden" | "offer" | "asking" | "done" | "error">("hidden")
 
   useEffect(() => {

@@ -145,6 +145,12 @@ export function merge<T>(base: T, over: unknown): T {
  * Con `asSaved` devuelve lo guardado tal cual (para el editor del superadmin);
  * si no, aplica las reglas de diseño y de venta del plan (lo que ve el sitio).
  */
+/**
+ * App de OneSignal de la tienda: la propia (una por dominio) o, si no tiene,
+ * la de NEXT_PUBLIC_ONESIGNAL_APP_ID como respaldo.
+ */
+const pushAppId = (row: StoreRow) => row.push?.appId || process.env.NEXT_PUBLIC_ONESIGNAL_APP_ID || ""
+
 export function normalizeStore(row: StoreRow, { asSaved = false } = {}): Store {
   const seo = merge(defaultSeo, row.seo)
   const design = asSaved ? fullDesign : designFor(row.plan)
@@ -164,7 +170,8 @@ export function normalizeStore(row: StoreRow, { asSaved = false } = {}): Store {
     mapSize: design.map,
     checkout: merge(defaultCheckout, row.checkout ?? {}),
     mpReady: !!row.payments?.mpAccessTokenEnc,
-    push: planAllowsPush(row.plan) && !!process.env.NEXT_PUBLIC_ONESIGNAL_APP_ID,
+    push: planAllowsPush(row.plan) && !!pushAppId(row),
+    pushAppId: planAllowsPush(row.plan) ? pushAppId(row) : "",
     modules: merge(defaultModules, row.modules),
     branding: applyPlanBranding(merge(defaultBranding, row.branding), design),
     contact: merge(defaultContact, row.contact),

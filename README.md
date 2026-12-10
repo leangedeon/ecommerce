@@ -104,5 +104,10 @@ Incluidas en los planes **Premium** y **Enterprise** (`push` en `lib/plans.ts`).
 - El panel tiene **Notificaciones** (`/admin/notificaciones`) para enviar a los suscriptos de esa tienda.
 - `public/OneSignalSDKWorker.js` se sirve en la raíz de cada dominio (el proxy no lo reescribe).
 
-Variables: `NEXT_PUBLIC_ONESIGNAL_APP_ID` y `ONESIGNAL_REST_API_KEY`. Sin el App ID no aparece ni el cartel ni el menú.
+Cada tienda usa **su propia app de OneSignal** (una app admite un solo dominio; pueden estar todas en la misma cuenta).
+Se carga en el superadmin → tienda → pestaña **Notificaciones** (App ID + API key, la key se guarda cifrada en
+`ecommerce_stores.push`). Requiere la migración `supabase/migrations/004_push.sql`.
+
+`NEXT_PUBLIC_ONESIGNAL_APP_ID` y `ONESIGNAL_REST_API_KEY` quedan como respaldo para las tiendas sin app propia
+(solo funciona en el dominio configurado en esa app). Sin App ID no aparece ni el cartel ni el menú.
 

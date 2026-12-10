@@ -93,7 +93,7 @@ export const plans: Plan[] = [
     name: "Premium",
     price: 275_000,
     public: true,
-    tagline: "El diseño más completo y herramientas para vender más.",
+    tagline: "El diseño más completo y herramientas para vender más, con notificaciones push.",
     look: "Identidad visual a medida, pensada para tu rubro (como la versión actual de Reyma).",
     sales: "mercadopago",
     limits: { products: "Hasta 5.000 productos", admins: "1 usuario administrador" },
