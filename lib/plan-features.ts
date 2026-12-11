@@ -37,6 +37,7 @@ export const featureRows: { group: string; rows: FeatureRow[] }[] = [
       { label: "Comparador de productos", value: (p) => p.modules.compare },
       { label: "Simulador de cuotas", value: (p) => p.modules.finance },
       { label: "Notificaciones push", value: (p) => p.push },
+      { label: "Reporte diario de ventas por email", value: (p) => p.reports },
     ],
   },
   {
@@ -65,8 +66,8 @@ export function highlights(p: Plan): string[] {
   const base = [p.limits.products, p.limits.admins, "SEO automático y Google Shopping"]
   if (p.id === "esencial") return [...base, "Tu logo y tu color de marca", "Cuentas de clientes"]
   if (p.id === "profesional") return [...base, "Paleta y tipografía de tu marca", "Portada con foto", "Buscador, marcas y blog", "Clientes y favoritos"]
-  if (p.id === "enterprise") return [...base, "Todo lo del Premium", "Notificaciones push", "Precio según tu volumen"]
-  return [...base, "Diseño completo con efectos", "Comparador y simulador de cuotas", "Notificaciones push", "Todo lo del Profesional"]
+  if (p.id === "enterprise") return [...base, "Todo lo del Premium", "Notificaciones push", "Reporte diario por email", "Precio según tu volumen"]
+  return [...base, "Diseño completo con efectos", "Comparador y simulador de cuotas", "Notificaciones push", "Reporte diario de ventas por email", "Todo lo del Profesional"]
 }
 
 export const formatArs = (n: number) => new Intl.NumberFormat("es-AR", { style: "currency", currency: "ARS", maximumFractionDigits: 0 }).format(n)

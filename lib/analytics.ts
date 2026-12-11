@@ -48,6 +48,20 @@ export function track(event: AnalyticsEvent, params: Params = {}) {
   }
 }
 
+/** Cuenta una página vista (y una visita si es la primera de la sesión). Sin cookies ni datos personales. */
+export function trackPageView(path: string) {
+  let visit = false
+  try {
+    visit = !sessionStorage.getItem("visit-v1")
+    sessionStorage.setItem("visit-v1", "1")
+  } catch {}
+  const body = JSON.stringify({ type: "page_view", path, visit })
+  try {
+    navigator.sendBeacon?.("/api/track", new Blob([body], { type: "application/json" })) ||
+      fetch("/api/track", { method: "POST", body, keepalive: true, headers: { "content-type": "application/json" } })
+  } catch {}
+}
+
 export type Consent = { analytics: boolean; ads: boolean; updatedAt: string }
 const CONSENT_KEY = "consent-v1"
 

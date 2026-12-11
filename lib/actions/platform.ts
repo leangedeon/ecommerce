@@ -10,6 +10,7 @@ import { createUser, setPassword } from "@/lib/users"
 import { passwordProblem, verifyPassword } from "@/lib/password"
 import { signImpersonation } from "@/lib/session"
 import { mailLayout, sendStoreMail } from "@/lib/mailer"
+import { parseRecipients, sendDailyReport } from "@/lib/reports"
 import { defaultContent, defaultContact } from "@/lib/defaults"
 import type { SalesMode, StoreStatus } from "@/lib/types"
 
@@ -128,6 +129,28 @@ export async function sendTestMail(id: string, to: string) {
       html: mailLayout({ storeName: data?.name ?? "", color: data?.branding?.colors?.primary ?? "#18181b", title: "¡Funciona! ✅", body: "<p>La cuenta de Gmail de la tienda está bien configurada. Desde ahora salen por acá los avisos de consultas, bienvenidas y recuperación de contraseña.</p>" }),
     })
   })
+}
+
+/* --------------------------- Reporte diario --------------------------- */
+
+/** Reporte diario por email: activado y destinatarios separados por ";". */
+export async function saveStoreReports(id: string, input: { daily: boolean; recipients: string }) {
+  return run(async () => {
+    const { valid, invalid } = parseRecipients(input.recipients)
+    if (invalid.length) throw new Error(`No son emails válidos: ${invalid.join(", ")}`)
+    if (input.daily && !valid.length) throw new Error("Agregá al menos un destinatario")
+    const { data: cur, error: e1 } = await db().from(T.stores).select("reports").eq("id", id).single()
+    if (e1) throw e1.code === "42703" ? new Error("Falta correr la migración 005_reports.sql en Supabase") : e1
+    const reports = { ...(cur.reports ?? {}), daily: input.daily, recipients: valid.join("; ") }
+    const { error } = await db().from(T.stores).update({ reports, updated_at: new Date().toISOString() }).eq("id", id)
+    if (error) throw error
+    return { recipients: reports.recipients }
+  })
+}
+
+/** Manda ya el reporte de ayer a los destinatarios guardados (no cuenta como el envío del día). */
+export async function sendReportNow(id: string) {
+  return run(async () => sendDailyReport(id))
 }
 
 /* ------------------------------ Usuarios ------------------------------ */

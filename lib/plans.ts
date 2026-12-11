@@ -23,6 +23,8 @@ export type Plan = {
   design: PlanDesign
   /** Notificaciones push (OneSignal) a los visitantes que se suscriben desde la home. */
   push: boolean
+  /** Reporte diario de ventas y visitas por email, con la cuenta de Gmail de la tienda. */
+  reports: boolean
 }
 
 /**
@@ -74,6 +76,7 @@ export const plans: Plan[] = [
       sections: ["categories", "featured", "pillars", "faq", "cta"], effects: false, poster: false, map: "compact",
     },
     push: false,
+    reports: false,
   },
   {
     id: "profesional",
@@ -87,6 +90,7 @@ export const plans: Plan[] = [
     modules: { ...base, search: true, brands: true, guides: true, accounts: true, favorites: true },
     design: { palette: "full", fonts: true, shape: true, heroStyles: ["split"], heroImage: true, stats: false, sections: null, effects: false, poster: false, map: "compact" },
     push: false,
+    reports: false,
   },
   {
     id: "premium",
@@ -100,6 +104,7 @@ export const plans: Plan[] = [
     modules: { ...base, search: true, brands: true, guides: true, accounts: true, favorites: true, compare: true, finance: true },
     design: fullDesign,
     push: true,
+    reports: true,
   },
   {
     id: "enterprise",
@@ -113,6 +118,7 @@ export const plans: Plan[] = [
     modules: { ...base, search: true, brands: true, guides: true, accounts: true, favorites: true, compare: true, finance: true },
     design: fullDesign,
     push: true,
+    reports: true,
   },
 ]
 
@@ -147,6 +153,12 @@ export const planAllowsPush = (planId: string | null | undefined) => planById(pl
 
 /** Plan más barato con notificaciones push: para el cartel "Disponible en…" del panel. */
 export const planForPush = () => publicPlans.find((p) => p.push)?.name ?? "Premium"
+
+/** Si el plan incluye el reporte diario por email. Sin plan asignado no hay restricciones. */
+export const planAllowsReports = (planId: string | null | undefined) => planById(planId ?? "")?.reports ?? true
+
+/** Plan más barato con reporte diario: para el cartel "Disponible en…". */
+export const planForReports = () => publicPlans.find((p) => p.reports)?.name ?? "Premium"
 
 /** Reglas de diseño del plan. Sin plan asignado no hay restricciones. */
 export const designFor = (planId: string | null | undefined): PlanDesign => planById(planId ?? "")?.design ?? fullDesign

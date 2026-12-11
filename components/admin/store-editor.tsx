@@ -45,7 +45,7 @@ export function StoreEditor({
 }: {
   store: Store
   general: General
-  mail: { gmailUser: string; fromName: string; notifyTo: string; hasPassword: boolean }
+  mail: { gmailUser: string; fromName: string; notifyTo: string; hasPassword: boolean; reportDaily: boolean; reportRecipients: string }
   push: { appId: string; hasKey: boolean; envFallback: boolean }
   staff: StaffRow[]
   hostSuffix: string
@@ -156,7 +156,7 @@ export function StoreEditor({
         {tab === "contacto" && <ContactTab value={contact} onChange={touch(setContact, "contacto")} />}
         {tab === "contenido" && <ContentTab value={content} onChange={touch(setContent, "contenido")} storeId={store.id} plan={general.plan} />}
         {tab === "seo" && <SeoTab value={seo} onChange={touch(setSeo, "seo")} storeId={store.id} store={store} />}
-        {tab === "email" && <MailTab storeId={store.id} initial={mail} />}
+        {tab === "email" && <MailTab storeId={store.id} plan={general.plan} initial={mail} />}
         {tab === "notificaciones" && <PushTab storeId={store.id} siteUrl={store.url} plan={general.plan} initial={push} />}
         {tab === "modulos" && <ModulesTab plan={general.plan} modules={modules} onModules={touch(setModules, "modulos")} salesMode={salesMode} onSalesMode={touch(setSalesMode, "modulos")} />}
         {tab === "usuarios" && <UsersTab storeId={store.id} staff={staff} />}

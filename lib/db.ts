@@ -31,4 +31,5 @@ export const T = {
   orderItems: "ecommerce_order_items",
   favorites: "ecommerce_favorites",
   events: "ecommerce_events",
+  pageViews: "ecommerce_page_views",
 } as const

@@ -1,10 +1,13 @@
 "use client"
 
 import { useState, useTransition } from "react"
-import { saveStoreMail, sendTestMail } from "@/lib/actions/platform"
-import { Button, Card, SaveBar, TextField } from "@/components/admin/ui"
+import { saveStoreMail, saveStoreReports, sendReportNow, sendTestMail } from "@/lib/actions/platform"
+import { Button, Card, SaveBar, TextField, Toggle } from "@/components/admin/ui"
+import { planAllowsReports, planForReports } from "@/lib/plans"
 
-export function MailTab({ storeId, initial }: { storeId: string; initial: { gmailUser: string; fromName: string; notifyTo: string; hasPassword: boolean } }) {
+type MailInitial = { gmailUser: string; fromName: string; notifyTo: string; hasPassword: boolean; reportDaily: boolean; reportRecipients: string }
+
+export function MailTab({ storeId, plan, initial }: { storeId: string; plan: string; initial: MailInitial }) {
   const [f, setF] = useState({ gmailUser: initial.gmailUser, appPassword: "", fromName: initial.fromName, notifyTo: initial.notifyTo })
   const [hasPassword, setHasPassword] = useState(initial.hasPassword)
   const [saving, start] = useTransition()
@@ -67,6 +70,74 @@ export function MailTab({ storeId, initial }: { storeId: string; initial: { gmai
         </div>
         {(msg.ok || msg.error) && <p className={`mt-3 text-sm ${msg.error ? "text-red-600" : "text-emerald-700"}`}>{msg.error ?? msg.ok}</p>}
       </Card>
+      <ReportCard storeId={storeId} plan={plan} initial={initial} hasAccount={!!initial.gmailUser && hasPassword} />
     </div>
+  )
+}
+
+/** Reporte diario de ventas y visitas: sale a las 8 (ARG) con la cuenta de Gmail de arriba. */
+function ReportCard({ storeId, plan, initial, hasAccount }: { storeId: string; plan: string; initial: MailInitial; hasAccount: boolean }) {
+  const [daily, setDaily] = useState(initial.reportDaily)
+  const [recipients, setRecipients] = useState(initial.reportRecipients)
+  const [saved, setSaved] = useState({ daily: initial.reportDaily, recipients: initial.reportRecipients })
+  const [saving, start] = useTransition()
+  const [sending, startSend] = useTransition()
+  const [msg, setMsg] = useState<{ ok?: string; error?: string }>({})
+  const dirty = daily !== saved.daily || recipients.trim() !== saved.recipients
+
+  return (
+    <Card title="Reporte diario por email" description="Todos los días a las 8 (hora de Argentina) llega un resumen de ayer: ventas, más vendidos, visitas, consultas y lo que queda por atender. Los lunes suma la semana.">
+      {!planAllowsReports(plan) && (
+        <div className="mb-4 rounded-xl bg-amber-50 p-4 text-sm text-amber-900 ring-1 ring-amber-200">
+          El reporte diario está disponible desde el plan <b>{planForReports()}</b>. Podés dejarlo configurado: empieza a salir cuando la tienda suba de plan.
+        </div>
+      )}
+      {!hasAccount && <p className="mb-4 text-sm text-amber-800">Sale con la cuenta de Gmail de arriba: configurala primero.</p>}
+      <div className="space-y-4">
+        <Toggle label="Enviar el reporte todos los días" checked={daily} onChange={(v) => { setDaily(v); setMsg({}) }} />
+        <TextField
+          label="Destinatarios"
+          hint="Separados por punto y coma (;)."
+          value={recipients}
+          onChange={(v) => { setRecipients(v); setMsg({}) }}
+          placeholder="dueno@tienda.com; ventas@tienda.com"
+          autoComplete="off"
+        />
+      </div>
+      <div className="mt-4 flex flex-wrap items-center gap-3">
+        <Button
+          type="button"
+          loading={saving}
+          disabled={!dirty}
+          onClick={() =>
+            start(async () => {
+              const r = await saveStoreReports(storeId, { daily, recipients })
+              if (!r.ok) return setMsg({ error: r.error })
+              const clean = r.data?.recipients ?? ""
+              setRecipients(clean)
+              setSaved({ daily, recipients: clean })
+              setMsg({ ok: daily ? "Guardado. El próximo sale mañana a las 8." : "Guardado. El reporte está desactivado." })
+            })
+          }
+        >
+          Guardar
+        </Button>
+        <Button
+          type="button"
+          variant="secondary"
+          loading={sending}
+          disabled={dirty || !saved.recipients || !hasAccount}
+          onClick={() =>
+            startSend(async () => {
+              const r = await sendReportNow(storeId)
+              setMsg(r.ok ? { ok: `Enviado a ${r.data?.to.join(", ")}. Revisá la bandeja (y spam).` } : { error: `No salió: ${r.error}` })
+            })
+          }
+        >
+          Enviar el de ayer ahora
+        </Button>
+      </div>
+      {(msg.ok || msg.error) && <p className={`mt-3 text-sm ${msg.error ? "text-red-600" : "text-emerald-700"}`}>{msg.error ?? msg.ok}</p>}
+    </Card>
   )
 }

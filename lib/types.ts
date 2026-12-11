@@ -190,6 +190,9 @@ export type MailSettings = {
   notifyTo: string
 }
 
+/** Reporte diario por email (Premium y Enterprise). */
+export type ReportSettings = { daily: boolean; recipients: string; lastSentDay?: string }
+
 export type PushSettings = { appId: string; apiKeyEnc: string }
 
 export type StoreRow = {
@@ -211,6 +214,8 @@ export type StoreRow = {
   mail: Partial<MailSettings>
   /** App de OneSignal de la tienda. La API key va cifrada y nunca sale del servidor. */
   push?: Partial<PushSettings>
+  /** Reporte diario por email. Sale con la cuenta de Gmail de la tienda. */
+  reports?: Partial<ReportSettings>
   plan: string
   notes: string
   billing_status?: BillingStatus

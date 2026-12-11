@@ -37,7 +37,7 @@ export default async function StorePage({ params, searchParams }: { params: Prom
       <StoreEditor
         store={store}
         general={{ name: row.name, legalName: row.legal_name, slug: row.slug, customDomain: row.custom_domain ?? "", status: row.status, salesMode: row.sales_mode, plan: row.plan, notes: row.notes }}
-        mail={{ gmailUser: mail.gmailUser, fromName: mail.fromName, notifyTo: mail.notifyTo, hasPassword: !!mail.gmailAppPasswordEnc }}
+        mail={{ gmailUser: mail.gmailUser, fromName: mail.fromName, notifyTo: mail.notifyTo, hasPassword: !!mail.gmailAppPasswordEnc, reportDaily: !!row.reports?.daily, reportRecipients: row.reports?.recipients ?? "" }}
         push={{ appId: row.push?.appId ?? "", hasKey: !!row.push?.apiKeyEnc, envFallback: !!process.env.NEXT_PUBLIC_ONESIGNAL_APP_ID }}
         staff={staff}
         hostSuffix={storeHostSuffix()}

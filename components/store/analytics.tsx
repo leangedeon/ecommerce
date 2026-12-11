@@ -2,7 +2,8 @@
 
 import Script from "next/script"
 import { useEffect, useState } from "react"
-import { captureAttribution, consentModeState, readConsent, track, type Consent } from "@/lib/analytics"
+import { usePathname } from "next/navigation"
+import { captureAttribution, consentModeState, readConsent, track, trackPageView, type Consent } from "@/lib/analytics"
 import { useStore } from "@/components/store/store-context"
 
 /**
@@ -12,6 +13,12 @@ import { useStore } from "@/components/store/store-context"
 export function Analytics() {
   const { seo, modules } = useStore()
   const [consent, setConsent] = useState<Consent | null>(null)
+  const pathname = usePathname()
+
+  // Contador propio de visitas (anónimo, sin cookies): no depende del consentimiento.
+  useEffect(() => {
+    if (pathname) trackPageView(pathname)
+  }, [pathname])
 
   useEffect(() => {
     captureAttribution()
